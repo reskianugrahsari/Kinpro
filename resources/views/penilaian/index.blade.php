@@ -78,8 +78,13 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700/60">100% Selesai</span>
-                    <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">Terverifikasi Atasan</span>
+                    @if($totalEvaluasi > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700/60">100% Selesai</span>
+                        <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">Terverifikasi Atasan</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700">0% Selesai</span>
+                        <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">Belum ada penilaian</span>
+                    @endif
                 </div>
             </div>
 
@@ -95,7 +100,11 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-blue-600 text-white font-bold shadow-2xs">Baik</span>
+                    @if($totalEvaluasi > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-blue-600 text-white font-bold shadow-2xs">{{ $rataRataSkor >= 85 ? 'Sangat Baik' : ($rataRataSkor >= 75 ? 'Baik' : 'Cukup') }}</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">Belum Ada</span>
+                    @endif
                     <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">Target Balai: ≥ 78.00 Poin</span>
                 </div>
             </div>
@@ -143,8 +152,13 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 font-bold">Fokus Diklat</span>
-                    <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">Literasi Digital Pegawai</span>
+                    @if($totalEvaluasi > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 font-bold">Fokus Diklat</span>
+                        <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">{{ $lowAspect['name'] }}</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold">Belum Ada Data</span>
+                        <span class="text-[11px] text-secondary dark:text-slate-400 font-medium">Menunggu input penilaian</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -400,7 +414,11 @@
                         @foreach($aspekDisplay as $asp)
                             @php
                                 $sc = (float)$asp['score'];
-                                if ($asp['key'] === 'loyalitas' || $sc >= 86.0) {
+                                if ($totalEvaluasi === 0 || $sc <= 0) {
+                                    $statusText = 'Belum Dinilai';
+                                    $colorClass = 'text-slate-500 dark:text-slate-400';
+                                    $barClass = 'bg-slate-300 dark:bg-slate-600';
+                                } elseif ($asp['key'] === 'loyalitas' || $sc >= 86.0) {
                                     $statusText = 'Tertinggi';
                                     $colorClass = 'text-emerald-600 dark:text-emerald-400';
                                     $barClass = 'bg-emerald-600';

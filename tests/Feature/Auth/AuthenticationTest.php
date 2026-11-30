@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Pegawai;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -50,5 +51,49 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_users_can_authenticate_using_nip(): void
+    {
+        $user = User::factory()->create(['role' => 'pegawai']);
+        Pegawai::create([
+            'user_id' => $user->id,
+            'nip' => '199001012020011099',
+            'nama' => $user->name,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => '199001012020011099',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_users_can_authenticate_using_username(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'pegawai_username',
+            'email' => 'pegawai.demo@pu.go.id',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'pegawai_username',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
+
+        $this->post('/logout');
+
+        $response2 = $this->post('/login', [
+            'email' => 'pegawai.demo',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response2->assertRedirect(route('dashboard', absolute: false));
     }
 }

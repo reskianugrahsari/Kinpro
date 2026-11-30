@@ -1189,12 +1189,12 @@
                 },
                 totalKkp() {
                     return this.expenses
-                        .filter(e => e.payment_method === 'kkp')
+                        .filter(e => String(e.payment_method || '').trim().toLowerCase() === 'kkp')
                         .reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
                 },
                 totalCash() {
                     return this.expenses
-                        .filter(e => e.payment_method === 'cash')
+                        .filter(e => String(e.payment_method || '').trim().toLowerCase() === 'cash')
                         .reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
                 },
                 totalCost() {

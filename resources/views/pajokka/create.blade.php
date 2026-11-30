@@ -336,10 +336,10 @@
                                             <option value="">-- Pilih Jenis / Uraian Biaya --</option>
                                             <option value="Tiket Pesawat Utama Pergi">Tiket Pesawat Utama Pergi</option>
                                             <option value="Tiket Pesawat Utama Pulang">Tiket Pesawat Utama Pulang</option>
-                                            <option value="Taksi Hotel → Bandara Tujuan">Taksi Hotel → Bandara Tujuan</option>
-                                            <option value="Taksi Bandara Asal → Rumah">Taksi Bandara Asal → Rumah</option>
-                                            <option value="Taksi Rumah → Bandara Asal">Taksi Rumah → Bandara Asal</option>
-                                            <option value="Taksi Bandara Tujuan → Hotel">Taksi Bandara Tujuan → Hotel</option>
+                                            <option value="Taksi Hotel ke Bandara Tujuan">Taksi Hotel ke Bandara Tujuan</option>
+                                            <option value="Taksi Bandara Asal ke Rumah">Taksi Bandara Asal ke Rumah</option>
+                                            <option value="Taksi Rumah ke Bandara Asal">Taksi Rumah ke Bandara Asal</option>
+                                            <option value="Taksi Bandara Tujuan ke Hotel">Taksi Bandara Tujuan ke Hotel</option>
                                         </select>
                                         <span class="material-symbols-outlined text-[16px] text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
                                     </div>
@@ -1386,8 +1386,8 @@
                     ? @json(old('schedules', [])).map((s, idx) => ({ id: Date.now() + idx, tanggal: s.tanggal || '', lokasi: s.lokasi_keterangan || '', uraian: s.uraian_kegiatan || '', isScanning: false })) 
                     : [],
                 expenses: [
-                    { type: 'Tiket Pesawat Utama Pergi', amount: 0, payment_method: 'kkp', description: '' },
-                    { type: 'Taksi Rumah \u2192 Bandara Asal', amount: 0, payment_method: 'cash', description: '' }
+                    { type: 'Tiket Pesawat Utama Pergi', amount: 0, payment_method: 'KKP', description: '' },
+                    { type: 'Taksi Rumah ke Bandara Asal', amount: 0, payment_method: 'Cash', description: '' }
                 ],
                 addSchedule() {
                     this.schedules.push({ id: Date.now() + Math.random(), tanggal: '', lokasi: '', uraian: '', isScanning: false });
@@ -1396,19 +1396,19 @@
                     this.schedules.splice(index, 1);
                 },
                 addExpense() {
-                    this.expenses.push({ type: '', amount: 0, payment_method: 'cash', description: '' });
+                    this.expenses.push({ type: '', amount: 0, payment_method: 'Cash', description: '' });
                 },
                 removeExpense(index) {
                     this.expenses.splice(index, 1);
                 },
                 totalKkp() {
                     return this.expenses
-                        .filter(e => e.payment_method === 'kkp')
+                        .filter(e => String(e.payment_method || '').trim().toLowerCase() === 'kkp')
                         .reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
                 },
                 totalCash() {
                     return this.expenses
-                        .filter(e => e.payment_method === 'cash')
+                        .filter(e => String(e.payment_method || '').trim().toLowerCase() === 'cash')
                         .reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
                 },
                 totalCost() {

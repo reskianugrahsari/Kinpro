@@ -1,7 +1,12 @@
 
 
 import Alpine from 'alpinejs';
+import flatpickr from 'flatpickr';
+import { Indonesian } from 'flatpickr/dist/l10n/id.js';
+import 'flatpickr/dist/flatpickr.min.css';
 
+flatpickr.l10ns.id = Indonesian;
+window.flatpickr = flatpickr;
 window.Alpine = Alpine;
 
 Alpine.start();

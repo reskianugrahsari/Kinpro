@@ -49,15 +49,20 @@ class RatingController extends Controller
 
         $allRatings = RatingKomentar::all();
         $totalReviews = $allRatings->count();
-        $avgBalai = $totalReviews > 0 ? round($allRatings->avg('rating'), 1) : 4.8;
+        $avgBalai = $totalReviews > 0 ? round($allRatings->avg('rating'), 1) : 0;
+        $positivePct = $totalReviews > 0 ? round(($allRatings->where('rating', '>=', 4)->count() / $totalReviews) * 100, 1) : 0;
+        $penilaiCount = $allRatings->pluck('penilai_id')->filter()->unique()->count();
         $totalPegawai = Pegawai::count();
 
-        $topRatedPegawai = Pegawai::with(['unitKerja'])
-            ->withCount('ratings')
-            ->withAvg('ratings', 'rating')
-            ->orderByDesc('ratings_avg_rating')
-            ->orderByDesc('ratings_count')
-            ->first();
+        $topRatedPegawai = $totalReviews > 0
+            ? Pegawai::with(['unitKerja'])
+                ->withCount('ratings')
+                ->withAvg('ratings', 'rating')
+                ->has('ratings')
+                ->orderByDesc('ratings_avg_rating')
+                ->orderByDesc('ratings_count')
+                ->first()
+            : null;
 
         $unitKerjas = \App\Models\UnitKerja::where('id', '!=', 1)
             ->where('nama_unit', 'not like', '%Balai%')
@@ -68,6 +73,8 @@ class RatingController extends Controller
             'allRatings',
             'totalReviews',
             'avgBalai',
+            'positivePct',
+            'penilaiCount',
             'totalPegawai',
             'topRatedPegawai',
             'unitKerjas'

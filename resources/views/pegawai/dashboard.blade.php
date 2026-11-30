@@ -124,7 +124,7 @@
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">SKOR KINERJA PEGAWAI</span>
                         <div class="text-3xl font-extrabold text-slate-800 dark:text-white mt-1 tabular-nums">
-                            {{ number_format((float)($skorKinerja ?? 91.2), 1) }}
+                            {{ $skorKinerja !== null ? number_format((float)$skorKinerja, 1) : '-' }}
                         </div>
                     </div>
                     <div class="w-10 h-10 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center border border-[#A7F3D0]">
@@ -132,10 +132,17 @@
                     </div>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#ECFDF5] text-[#065F46]">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                        {{ $predikatKinerja ?? 'Sangat Baik' }}
-                    </span>
+                    @if($skorKinerja !== null)
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#ECFDF5] text-[#065F46]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                            {{ $predikatKinerja }}
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            Belum Dinilai
+                        </span>
+                    @endif
                     <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Evaluasi SKP 2026</span>
                 </div>
             </div>
@@ -221,19 +228,21 @@
 
                     <!-- Donut Visual + Detail Breakdown Row -->
                     <div class="py-6 flex flex-col sm:flex-row items-center justify-around gap-6">
-                        <!-- Modern SVG Donut Chart (Exact Arc Segments) -->
+                        <!-- Modern SVG Donut Chart -->
                         <div class="relative w-52 h-52 shrink-0 flex items-center justify-center">
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                                 <circle cx="50" cy="50" fill="none" r="38" stroke="#F1F5F9" stroke-width="14" class="dark:stroke-slate-700"></circle>
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#10B981" stroke-dasharray="114.60 238.76" stroke-dashoffset="0" stroke-width="14"></circle>
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#1D4ED8" stroke-dasharray="85.95 238.76" stroke-dashoffset="-114.60" stroke-width="14"></circle>
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#F59E0B" stroke-dasharray="28.65 238.76" stroke-dashoffset="-200.55" stroke-width="14"></circle>
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#EF4444" stroke-dasharray="9.55 238.76" stroke-dashoffset="-229.20" stroke-width="14"></circle>
+                                @if(($skpDist['total'] ?? 0) > 0)
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#10B981" stroke-dasharray="{{ $skpDist['sb']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['sb']['offset'] }}" stroke-width="14"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#1D4ED8" stroke-dasharray="{{ $skpDist['b']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['b']['offset'] }}" stroke-width="14"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#F59E0B" stroke-dasharray="{{ $skpDist['c']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['c']['offset'] }}" stroke-width="14"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#EF4444" stroke-dasharray="{{ $skpDist['bp']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['bp']['offset'] }}" stroke-width="14"></circle>
+                                @endif
                             </svg>
                             <!-- Center Cutout Metric Legend -->
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center select-none pointer-events-none">
                                 <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL ASN</span>
-                                <span class="text-3xl font-extrabold text-slate-800 dark:text-white tabular-nums">33</span>
+                                <span class="text-3xl font-extrabold text-slate-800 dark:text-white tabular-nums">{{ $totalPegawai ?? 0 }}</span>
                                 <span class="text-[10px] font-semibold text-[#10B981] bg-[#ECFDF5] px-2 py-0.5 rounded-full mt-0.5">Pegawai</span>
                             </div>
                         </div>
@@ -246,8 +255,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Sangat Baik</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">16 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#ECFDF5] text-[#065F46] tabular-nums">48%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['sb']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#ECFDF5] text-[#065F46] tabular-nums">{{ $skpDist['sb']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
@@ -256,8 +265,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Baik (Sesuai Ekspektasi)</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">12 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-700 tabular-nums">36%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['b']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-700 tabular-nums">{{ $skpDist['b']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
@@ -266,8 +275,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Butuh Perbaikan</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">4 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#FFFBEB] text-[#B45309] tabular-nums">12%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['c']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#FFFBEB] text-[#B45309] tabular-nums">{{ $skpDist['c']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
@@ -276,8 +285,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Belum Lengkap</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">1 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#FEF2F2] text-[#B91C1C] tabular-nums">4%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['bp']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#FEF2F2] text-[#B91C1C] tabular-nums">{{ $skpDist['bp']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                         </div>

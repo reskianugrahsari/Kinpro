@@ -164,7 +164,7 @@
                                 required
                                 autofocus
                                 autocomplete="username"
-                                placeholder="Masukkan NIP atau Email Resmi"
+                                placeholder="Masukkan Email, Username, atau NIP"
                                 class="w-full px-4 py-3 bg-white focus:bg-white dark:bg-[#091426] dark:focus:bg-[#091426] border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-[#0B2A5B] dark:text-white font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0B2A5B] dark:focus:border-[#F5B700] focus:ring-2 focus:ring-[#0B2A5B]/15 dark:focus:ring-[#F5B700]/20 transition"
                             />
                             <x-input-error :messages="$errors->get('email')" class="mt-1.5" />

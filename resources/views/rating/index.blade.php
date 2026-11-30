@@ -62,9 +62,9 @@
                         <span class="text-2xl font-extrabold text-slate-900 dark:text-slate-100 font-mono">{{ number_format($avgBalai, 1) }}</span>
                         <span class="text-xs text-slate-500 dark:text-slate-400">/ 5.0</span>
                     </div>
-                    <div class="flex items-center gap-1 mt-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div class="flex items-center gap-1 mt-1.5 text-[11px] {{ $totalReviews > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' }} font-medium">
                         <span class="material-symbols-outlined text-[14px]">thumb_up</span>
-                        <span>96.4% Ulasan positif</span>
+                        <span>{{ $totalReviews > 0 ? $positivePct . '% Ulasan positif' : 'Belum ada ulasan' }}</span>
                     </div>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200/60 dark:border-amber-800/40">
@@ -95,10 +95,14 @@
                 <div class="min-w-0 pr-2">
                     <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Peringkat 1 Balai</span>
                     <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate mt-1">
-                        {{ $topRatedPegawai ? ($topRatedPegawai->nama_lengkap ?? $topRatedPegawai->nama) : 'Sarnaeni B, SP, M.T' }}
+                        {{ $topRatedPegawai ? ($topRatedPegawai->nama_lengkap ?? $topRatedPegawai->nama) : '-' }}
                     </div>
-                    <div class="text-[10px] text-purple-600 dark:text-purple-400 font-medium truncate mt-0.5">
-                        {{ $topRatedPegawai && $topRatedPegawai->unitKerja ? $topRatedPegawai->unitKerja->nama_unit : 'Seksi Penyelenggaraan' }} • {{ $topRatedPegawai ? $topRatedPegawai->ratings_count : 18 }} Ulasan
+                    <div class="text-[10px] {{ $topRatedPegawai ? 'text-purple-600 dark:text-purple-400' : 'text-slate-500 dark:text-slate-400' }} font-medium truncate mt-0.5">
+                        @if($topRatedPegawai)
+                            {{ $topRatedPegawai->unitKerja ? $topRatedPegawai->unitKerja->nama_unit : 'Balai Wil. VIII' }} • {{ $topRatedPegawai->ratings_count }} Ulasan
+                        @else
+                            Belum ada ulasan
+                        @endif
                     </div>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-200/60 dark:border-purple-800/40">
@@ -111,11 +115,11 @@
                 <div>
                     <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Partisipasi Penilai</span>
                     <div class="flex items-baseline gap-1.5 mt-1">
-                        <span class="text-2xl font-extrabold text-slate-900 dark:text-slate-100 font-mono">{{ $totalPegawai }} / {{ $totalPegawai }}</span>
+                        <span class="text-2xl font-extrabold text-slate-900 dark:text-slate-100 font-mono">{{ $penilaiCount }} / {{ $totalPegawai }}</span>
                     </div>
-                    <div class="flex items-center gap-1 mt-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div class="flex items-center gap-1 mt-1.5 text-[11px] {{ $penilaiCount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' }} font-medium">
                         <span class="material-symbols-outlined text-[14px]">groups</span>
-                        <span>100% ASN Aktif</span>
+                        <span>{{ $totalPegawai > 0 ? round(($penilaiCount / $totalPegawai) * 100) : 0 }}% ASN Berpartisipasi</span>
                     </div>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-200/60 dark:border-emerald-800/40">
@@ -176,8 +180,8 @@
                 @php
                     $rank = $pegawais->firstItem() + $index;
                     $initial = strtoupper(substr($pegawai->nama ?? 'P', 0, 2));
-                    $ratingAvg = $pegawai->ratings_avg_rating ? round((float)$pegawai->ratings_avg_rating, 2) : 5.00 - ($index * 0.15);
-                    $reviewCount = $pegawai->ratings_count ?: max(1, 18 - ($index * 2));
+                    $ratingAvg = $pegawai->ratings_avg_rating ? round((float)$pegawai->ratings_avg_rating, 2) : 0;
+                    $reviewCount = (int) ($pegawai->ratings_count ?? 0);
 
                     $rankBorder = match($rank) {
                         1 => 'border-amber-400 dark:border-amber-600',
@@ -238,9 +242,15 @@
                                 <span class="material-symbols-outlined text-[14px] text-amber-600 dark:text-amber-400">format_quote</span>
                                 <span>Ulasan Rekan Terkini:</span>
                             </div>
-                            <p class="italic text-slate-600 dark:text-slate-300 text-xs line-clamp-2 leading-relaxed">
-                                "{{ $latestReview ? $latestReview->komentar : 'Koordinasi pekerjaan cepat tanggap, selalu siap membantu rekan kerja dalam tugas kedinasan.' }}"
-                            </p>
+                            @if($latestReview && $latestReview->komentar)
+                                <p class="italic text-slate-600 dark:text-slate-300 text-xs line-clamp-2 leading-relaxed">
+                                    "{{ $latestReview->komentar }}"
+                                </p>
+                            @else
+                                <p class="text-slate-400 dark:text-slate-500 text-xs leading-relaxed">
+                                    Belum ada ulasan dari rekan kerja.
+                                </p>
+                            @endif
                         </div>
 
                         <!-- Action Buttons -->
@@ -280,8 +290,8 @@
                         @foreach($pegawais as $index => $pegawai)
                             @php
                                 $rank = $pegawais->firstItem() + $index;
-                                $ratingAvg = $pegawai->ratings_avg_rating ? round((float)$pegawai->ratings_avg_rating, 2) : 5.00 - ($index * 0.15);
-                                $reviewCount = $pegawai->ratings_count ?: max(1, 18 - ($index * 2));
+                                $ratingAvg = $pegawai->ratings_avg_rating ? round((float)$pegawai->ratings_avg_rating, 2) : 0;
+                                $reviewCount = (int) ($pegawai->ratings_count ?? 0);
                             @endphp
                             <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition">
                                 <td class="py-2.5 px-3 text-center font-bold">

@@ -136,6 +136,12 @@ class DashboardController extends Controller
                 }
             }
             $penilaianSelesaiCount = $penilaianQuery ? (clone $penilaianQuery)->count() : 0;
+            $penilaianRows = $penilaianQuery ? (clone $penilaianQuery)->get() : collect();
+            $skpDinilaiCount = $penilaianRows->pluck('pegawai_id')->unique()->count();
+            $skpPctTarget = $totalPegawai > 0 ? round(($skpDinilaiCount / $totalPegawai) * 100, 1) : 0;
+            $belumMengisiCount = max(0, $totalPegawai - $skpDinilaiCount);
+
+            $skpDist = $this->buildSkpDistribution($penilaianRows);
 
             // Query Pegawai with latest Penilaian & UnitKerja for table
             $pegawaiQuery = Pegawai::with(['unitKerja', 'user', 'penilaians' => function($q) use ($tahun, $periodeMonths) {
@@ -185,6 +191,9 @@ class DashboardController extends Controller
                 'pendingAbsenCount',
                 'reviewDinasCount',
                 'penilaianSelesaiCount',
+                'skpPctTarget',
+                'belumMengisiCount',
+                'skpDist',
                 'pegawaiList',
                 'unitKerjaList'
             ));
@@ -209,8 +218,12 @@ class DashboardController extends Controller
             $totalPengaduan = class_exists(Pengaduan::class) && $pegawai ? Pengaduan::where('pegawai_id', $pegawai->id)->count() : 0;
             $myPengaduan = class_exists(Pengaduan::class) && $pegawai ? Pengaduan::where('pegawai_id', $pegawai->id)->latest()->take(5)->get() : collect();
 
-            $skorKinerja = $myPenilaian ? $myPenilaian->rata_rata : 91.2;
-            $predikatKinerja = $myPenilaian ? $myPenilaian->predikat : 'Sangat Baik';
+            $skorKinerja = $myPenilaian ? (float) $myPenilaian->rata_rata : null;
+            $predikatKinerja = $myPenilaian ? $myPenilaian->predikat : 'Belum Dinilai';
+
+            $totalPegawai = Pegawai::count();
+            $allPenilaians = class_exists(Penilaian::class) ? Penilaian::all() : collect();
+            $skpDist = $this->buildSkpDistribution($allPenilaians);
 
             return view('pegawai.dashboard', compact(
                 'pegawai', 
@@ -224,8 +237,52 @@ class DashboardController extends Controller
                 'totalAbsen', 
                 'totalPengaduan',
                 'skorKinerja', 
-                'predikatKinerja'
+                'predikatKinerja',
+                'totalPegawai',
+                'skpDist'
             ));
         }
+    }
+
+    private function buildSkpDistribution($rows): array
+    {
+        $sb = 0;
+        $b = 0;
+        $c = 0;
+        $bp = 0;
+
+        foreach ($rows as $row) {
+            $pred = strtolower((string) ($row->predikat ?? ''));
+            $avg = (float) ($row->rata_rata ?? 0);
+
+            if (str_contains($pred, 'sangat') || $pred === 'a' || ($pred === '' && $avg >= 85)) {
+                $sb++;
+            } elseif (str_contains($pred, 'baik') || $pred === 'b' || ($pred === '' && $avg >= 75)) {
+                $b++;
+            } elseif (str_contains($pred, 'cukup') || $pred === 'c' || ($pred === '' && $avg >= 60)) {
+                $c++;
+            } else {
+                $bp++;
+            }
+        }
+
+        $total = $sb + $b + $c + $bp;
+        $circ = 238.76;
+
+        $pct = fn (int $n) => $total > 0 ? round(($n / $total) * 100) : 0;
+        $len = fn (int $n) => $total > 0 ? round(($n / $total) * $circ, 2) : 0;
+
+        $lenSb = $len($sb);
+        $lenB = $len($b);
+        $lenC = $len($c);
+        $lenBp = $len($bp);
+
+        return [
+            'total' => $total,
+            'sb' => ['count' => $sb, 'pct' => $pct($sb), 'dash' => $lenSb, 'offset' => 0],
+            'b' => ['count' => $b, 'pct' => $pct($b), 'dash' => $lenB, 'offset' => -$lenSb],
+            'c' => ['count' => $c, 'pct' => $pct($c), 'dash' => $lenC, 'offset' => -($lenSb + $lenB)],
+            'bp' => ['count' => $bp, 'pct' => $pct($bp), 'dash' => $lenBp, 'offset' => -($lenSb + $lenB + $lenC)],
+        ];
     }
 }

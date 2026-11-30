@@ -801,53 +801,7 @@ GET    /rekap/export/{type}
 
 ---
 
-## 17. Rencana Implementasi
-
-### Fase 1 — Foundation (Minggu 1-2)
-- [ ] Init project Laravel, Breeze auth (2 role)
-- [ ] Database migration semua tabel
-- [ ] Model Eloquent + relasi
-- [ ] RoleMiddleware
-- [ ] Layout Blade + Tailwind (sidebar, header)
-- [ ] Login page (light theme, solid blue, rounded-xl)
-- [ ] Migrasi data pegawai dari 3 sumber
-
-### Fase 2 — Fitur Inti KinPro (Minggu 3-4)
-- [ ] Dashboard (admin + pegawai)
-- [ ] Data Pegawai (kartu FIFA + CRUD)
-- [ ] Penilaian Kinerja (CRUD + kalkulasi + predikat)
-- [ ] Izin/Cuti (ajukan + approve/reject + kuota)
-- [ ] Pengaduan (kirim + proses)
-- [ ] Rating Pegawai
-- [ ] Profil
-
-### Fase 3 — Fitur Lupa Absen (Minggu 5)
-- [ ] Form pengajuan + auto-fill atasan (Alpine.js)
-- [ ] Live preview naskah dinas
-- [ ] Cetak surat (window.print + @media print)
-- [ ] Admin: verifikasi + rekap bulanan
-
-### Fase 4 — Fitur Perjalanan Dinas (Minggu 6-8)
-- [ ] Master Data CRUD (PPK, Unit Kerja, Kota, Transportasi, Proses Bisnis, Kop Surat)
-- [ ] 4-step wizard pembuatan laporan
-- [ ] OCR Scan (PaddleOCR + CLAHE + client-side compression)
-- [ ] Ekspor PDF (DomPDF) + DOCX (PHPWord)
-- [ ] Review & Approval workflow
-- [ ] Revisi workflow
-- [ ] Activity log
-
-### Fase 5 — Polish (Minggu 9-10)
-- [ ] Rekap & Statistik semua modul
-- [ ] Export rekap
-- [ ] Seeder data demo
-- [ ] Testing (Pest/PHPUnit)
-- [ ] Security audit
-- [ ] Responsive finalization
-- [ ] UAT
-
----
-
-## 18. Risiko & Mitigasi
+## 17. Risiko & Mitigasi
 
 | Risiko                              | Mitigasi                                        |
 |-------------------------------------|-------------------------------------------------|
@@ -858,14 +812,102 @@ GET    /rekap/export/{type}
 
 ---
 
-## 19. Definition of Done
+---
 
-- [ ] Semua fitur KinPro v1 berfungsi di Laravel
-- [ ] Fitur **Lupa Absen** berfungsi (form + preview + cetak + verifikasi admin)
-- [ ] Fitur **Perjalanan Dinas** berfungsi (wizard + OCR + PDF/DOCX + approval)
-- [ ] Satu login, satu sidebar, satu database
-- [ ] Theme: solid blue + white, tanpa gradient, rounded-xl, logo transparan
-- [ ] Export PDF/DOCX format benar (Arial, kop surat, biaya per-item KKP/Cash)
-- [ ] Responsive mobile & desktop
-- [ ] Keamanan aktif (CSRF, rate limit, session timeout, file validation)
-- [ ] Tidak ada data hilang dari migrasi
+
+### 19.1 Update Terbaru Project (Implementasi Aktual)
+
+1. **Tema, Layout & Pengalaman Pengguna**:
+   - **Dual Theme (Light & Dark Mode)**: Light mode (Beige `#F5EFEB`, White `#FFFFFF`, Navy `#2F4156`/`#0B2A5B`, Teal `#567C8D`, Sky `#C8D9E6`) dan Dark mode (`#0A1931` / `#071121` / `#11223A`) dengan toggle persisten.
+   - **Sidebar Resizable & Collapsible**: Drag resizer (180px–380px), mode mini (`68px`), klik header brand, dan shortcut `Ctrl/Cmd + B`.
+   - **Intro Splash & Preloader**: Video pembuka `public/videos/animasi-kinpro.mp4` (`<x-intro-splash />`, sekali per sesi) dan preloader transparan (`<x-loading-screen />`).
+   - **Notifikasi Header Real-time**: View Composer di `AppServiceProvider` menampilkan badge counter pending (Admin) dan update status permohonan (Pegawai).
+   - **Real-time Auto-Filter**: Filter `GET` otomatis submit pada perubahan `select`/`checkbox` serta debounce `500ms` untuk pencarian teks.
+
+2. **Autentikasi, Keamanan & Akses**:
+   - **Login Fleksibel**: Mendukung **Email, Username, NIP, atau prefix email** (`LoginRequest::findCandidateUsers`).
+   - **Security Middleware**: Tambahan global `SecurityHeaders` (`X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`, `Referrer-Policy`, `Permissions-Policy`) dan `EnsureUserRole`.
+   - **Direktori Pegawai**: Dapat diakses read-only oleh Pegawai (`GET /pegawai`), CRUD penuh oleh Admin (`admin.pegawai.*`), dilengkapi **Flip Card FUT Silver** (`foto_depan`/`foto_belakang`) dan filter status **PNS / PPPK**.
+   - **Pusat Panduan**: Halaman baru `/panduan` (`PanduanController`).
+
+3. **Pembaruan Modul Inti**:
+   - **Dashboard & Data Real**: Seluruh angka fallback/dummy dihapus; distribusi predikat SKP (`buildSkpDistribution`), rating (`positivePct`, `penilaiCount`), penilaian, dan rekap dihitung langsung dari database aktual.
+   - **Penilaian & Rekap SKP A4**: Predikat aktual menggunakan batas `≥ 85` (Sangat Baik A), `≥ 75` (Baik B), `≥ 60` (Cukup C), `< 60` (Kurang D), serta tambahan halaman cetak **Rekap SKP Poster 1 Halaman A4** (`/penilaian/rekap`).
+   - **Izin & Pengaduan**: Tambahan modal kalender cuti bulanan pada Izin; Pengaduan menggunakan kolom `jenis_laporan`, `tanggal_kejadian`, `keterangan`, `bukti`, `nip`, `alasan_penolakan`.
+   - **Rating Pegawai**: Pegawai dan Admin sama-sama dapat memberi rating bintang & komentar (`penilai_id` relasi ke `User`).
+
+4. **Panel Admin Terpadu & Perjalanan Dinas (Pajokka)**:
+   - **Admin Lupa Absen (`/admin/absen`)**: `AbsenAdminController` dengan 3 tab (*Verifikasi & Pengajuan*, *Rekap Bulanan*, *Arsip Surat Disetujui*) + **Export CSV** (`/admin/absen/export`).
+   - **Admin Perjalanan Dinas (`/admin/pajokka`)**: `PajokkaAdminController` dengan 4 tab (*Verifikasi & Laporan*, *Master PPK*, *Pengaturan Kop Surat*, *Rekap & Anggaran*) serta standardisasi alamat Kop Surat Makassar via migrasi `2026_11_25_000001_update_kop_surat_makassar_address.php`.
+   - **Perubahan 4-Step → 7-Step Wizard (`pajokka/create.blade.php`)**:
+     - Step 1: Info & OCR Scan SPT (nomor surat, tanggal surat, periode, kota tujuan, hal/perihal, PPK, tanggal SPPD otomatis H+2 s/d H+3 via Flatpickr, pelaksana).
+     - Step 2: Uraian Kegiatan (**Decoupled OCR SPPD** terpisah dari Step 1 + input manual).
+     - Step 3: Catatan & Pointer Substansi (opsional).
+     - Step 4: Upload Dokumen & Tiket + **Ambil Foto dari Kamera** + kompresi otomatis `> 2MB`.
+     - Step 5: Rincian Pengeluaran dengan dropdown jenis biaya terstandarisasi & metode bayar **KKP / Cash** per item.
+     - Step 6: Upload Dokumentasi Foto (maks 8 foto, resize `> 1600px`, quality `75%`).
+     - Step 7: Review Completeness Score (`0–100%`) & jump-to-step validation.
+   - **Render Lampiran PDF di Ekspor**: `PdfAttachmentRenderer` + `app/Services/pdf_to_images.py` mengonversi halaman PDF lampiran (SPT/tiket) menjadi gambar PNG untuk PDF & DOCX ekspor; NIP hanya dicantumkan pada bagian tanda tangan (TTD).
+
+---
+
+### 19.2 Dependensi yang Berubah & Perlu Ditambahkan
+
+#### A. PHP & Composer (`composer.json`) — Perubahan Versi & Tambahan
+| Paket | PRD Lama (16 Okt) | Aktual / Perlu Digunakan | Status | Keterangan |
+|---|---|---|---|---|
+| `php` | `^8.2` | **`^8.3`** | Berubah | Minimum versi PHP naik ke 8.3 |
+| `laravel/framework` | `^11.0\|^12.0` | **`^13.17`** | Berubah | Upgrade ke Laravel 13 |
+| `barryvdh/laravel-dompdf` | `^3.0` | **`^3.1`** | Berubah | Minor update PDF export |
+| `phpoffice/phpword` | `^1.3` | **`^1.4`** | Berubah | Minor update DOCX export |
+| `intervention/image` | `^3.0` | **`^4.4`** | Berubah | Major upgrade ke v4 (GD Driver) |
+| `laravel/breeze` (dev) | `^2.0` | **`^2.4`** | Berubah | Minor update scaffolding auth |
+| `laravel/tinker` | *(belum tercantum)* | **`^3.0`** | Ditambahkan | REPL / CLI Artisan |
+| `phpunit/phpunit` (dev) | *(belum tercantum)* | **`^12.5.12`** | Ditambahkan | Feature & unit testing |
+| `laravel/pint` (dev) | *(belum tercantum)* | **`^1.27`** | Ditambahkan | Code style formatter |
+| `laravel/pail` / `pao` (dev) | *(belum tercantum)* | **`^1.2.5` / `^1.0.6`** | Ditambahkan | Log tailing & dev tooling |
+
+#### B. Frontend / Node.js (`package.json`) — Tambahan & Penyesuaian
+| Paket | Kategori | Versi Aktual | Status | Keterangan |
+|---|---|---|---|---|
+| `flatpickr` | `dependencies` | **`^4.6.13`** | **Baru Ditambahkan** | Date picker interaktif + lokalisasi Indonesia (`id.js`) pada wizard Pajokka |
+| `alpinejs` | `devDependencies` | `^3.4.2` | Ada / Tercatat | Interaktivitas wizard, modal, preview surat, dropdown |
+| `tailwindcss` | `devDependencies` | **`^3.1.0`** | Berubah | Konfigurasi `tailwind.config.js` (PRD awal tulis v4; vite plugin memakai `@tailwindcss/vite ^4.0.0`) |
+| `@tailwindcss/vite` | `devDependencies` | **`^4.0.0`** | **Baru Ditambahkan** | Integrasi Tailwind dengan Vite 8 |
+| `@tailwindcss/forms` | `devDependencies` | **`^0.5.2`** | **Baru Ditambahkan** | Styling form input/select standar |
+| `vite` | `devDependencies` | **`^8.0.0`** | **Baru Ditambahkan** | Asset bundler |
+| `laravel-vite-plugin` | `devDependencies` | **`^3.1`** | **Baru Ditambahkan** | Integrasi Laravel–Vite |
+| `postcss` & `autoprefixer` | `devDependencies` | `^8.4.31` & `^10.4.2` | **Baru Ditambahkan** | CSS post-processing |
+| `concurrently` | `devDependencies` | **`^10.0.3`** | **Baru Ditambahkan** | Menjalankan `composer run dev` paralel |
+
+**Aset & Font CDN Tambahan (di `resources/views/layouts/app.blade.php`):**
+- Google Fonts: **Plus Jakarta Sans** & **JetBrains Mono**
+- Icon Library: **Material Symbols Outlined** (pendamping Heroicons SVG)
+
+#### C. Python & Server Dependencies (OCR & PDF Renderer) — **Wajib Ditambahkan di Server**
+PRD lama hanya mencantumkan *PaddleOCR*. Implementasi aktual pada `app/Services/ocr_extractor.py`, `app/Services/pdf_to_images.py`, dan `PdfAttachmentRenderer.php` memerlukan **Python 3.11+** (diarahkan via `.venv/` atau `.env` `OCR_PYTHON_PATH`) dengan paket berikut:
+
+| Paket Python | Kegunaan Aktual | Status |
+|---|---|---|
+| `easyocr` | Engine OCR utama membaca surat tugas & SPPD | **Menggantikan / Tambahan dari PaddleOCR** |
+| `pymupdf` | Ekstraksi teks/gambar PDF pada OCR & render halaman lampiran PDF ke PNG (`pdf_to_images.py`) | **Wajib Ditambahkan** |
+| `pypdf` | Pembacaan teks PDF native | **Wajib Ditambahkan** |
+| `python-docx` | Ekstraksi isi dokumen `.docx` pada OCR Step 2 SPPD | **Wajib Ditambahkan** |
+| `opencv-python` (`cv2`) | Preprocessing gambar (CLAHE, grayscale, resize) | **Wajib Ditambahkan** |
+| `numpy` | Pemrosesan array citra untuk OpenCV & EasyOCR | **Wajib Ditambahkan** |
+| `Pillow` (`PIL`) | Manipulasi/konversi format gambar OCR | **Wajib Ditambahkan** |
+
+Perintah instalasi dependensi Python pada server/lingkungan baru:
+```bash
+pip install easyocr pymupdf pypdf python-docx opencv-python numpy Pillow
+```
+
+#### D. PHP Extensions & Konfigurasi Server yang Perlu Dipastikan
+- **PHP Extensions**: `pdo_sqlite` / `pdo_mysql`, `gd` (wajib untuk Intervention Image v4 GD driver, DomPDF, dan PHPWord), `zip`, `xml`, `mbstring`, `fileinfo`, `openssl`, `ctype`, `curl`, `dom`, `tokenizer`, `session`.
+- **Environment & Storage**:
+  - Jalankan `php artisan storage:link` dan `npm run build`.
+  - Pastikan variabel `.env` `OCR_PYTHON_PATH` mengarah ke binary Python dengan dependensi di atas (atau gunakan `.venv/Scripts/python.exe` / `.venv/bin/python`).
+  - Pastikan direktori `storage/app/temp_ocr`, `storage/app/temp_pdf_pages`, dan `public/uploads` memiliki izin tulis (*writable*).
+
+### 19.3 Penyesuaian Jadwal Target
+- Target timeline penyelesaian proyek diperpanjang dari `09 November 2026` menjadi **09 Desember 2026** (Fase 1–6 selesai; Fase 7 finalisasi data real, uji regresi, UAT akhir, dan deployment produksi berjalan hingga **09 Desember 2026** sesuai [TODO_TRACKER.md](TODO_TRACKER.md)).

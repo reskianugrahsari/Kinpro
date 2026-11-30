@@ -76,7 +76,7 @@ class AuthRoleTest extends TestCase
         $dashboardResponse->assertStatus(200);
         $dashboardResponse->assertSee('Kelola Izin');
         $dashboardResponse->assertSee('Kelola Pengaduan');
-        $dashboardResponse->assertSee('Kelola Lupa Absen');
-        $dashboardResponse->assertSee('Review Perjalanan Dinas');
+        $dashboardResponse->assertSee('Verifikasi Lupa Absen');
+        $dashboardResponse->assertSee('Verifikasi &amp; Laporan', false);
     }
 }

@@ -53,7 +53,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertStatus(200);
-        $response->assertSee('Dashboard Pegawai');
-        $response->assertSee('123456789012345678');
+        $response->assertSee('Halo, Pegawai Dashboard');
+        $response->assertSee('Layanan Mandiri Terpadu');
     }
 }

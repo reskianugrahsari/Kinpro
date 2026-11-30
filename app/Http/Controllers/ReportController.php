@@ -16,6 +16,7 @@ use App\Services\PdfExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -117,7 +118,10 @@ class ReportController extends Controller
         }
 
         $ppks = MasterPpk::where('is_active', true)->orWhereNull('is_active')->get();
-        $pegawai = User::orderBy('name')->get();
+        $pegawai = User::where('role', '!=', 'admin')
+            ->whereRaw("LOWER(name) NOT IN ('admin_pengajar', 'admin utama', 'administrator kinpro')")
+            ->orderBy('name')
+            ->get();
 
         return view('pajokka.create', compact('ppks', 'pegawai'));
     }
@@ -150,11 +154,14 @@ class ReportController extends Controller
             $tglSelesai = $request->tgl_selesai_dinas ?? $request->tanggal_kembali;
             $kotaTujuan = $request->kota_tujuan ?? $request->tujuan;
 
-            $report = Report::create([
+            $reportColumns = array_flip(Schema::getColumnListing('reports'));
+            $reportPayload = array_intersect_key([
                 'user_id' => auth()->id(),
                 'pegawai_id' => $pegawaiId,
                 'ppk_id' => $request->ppk_id ?? $request->master_ppk_id,
+                'master_ppk_id' => $request->ppk_id ?? $request->master_ppk_id,
                 'nomor_surat_tugas' => $nomorSurat,
+                'nomor_surat' => $nomorSurat,
                 'tanggal_surat_tugas' => $request->tanggal_surat_tugas,
                 'tgl_mulai_dinas' => $tglMulai,
                 'tgl_selesai_dinas' => $tglSelesai,
@@ -171,7 +178,9 @@ class ReportController extends Controller
                 'status' => 'submitted',
                 'submitted_at' => now(),
                 'completeness_score' => 100,
-            ]);
+            ], $reportColumns);
+
+            $report = Report::create($reportPayload);
 
             // Save schedules
             if ($request->has('schedules')) {
@@ -190,6 +199,7 @@ class ReportController extends Controller
             // Save expenses with per-item payment method (KKP / Cash)
             $totalCost = 0;
             if ($request->has('expenses')) {
+                $expenseColumns = array_flip(Schema::getColumnListing('report_expenses'));
                 foreach ($request->expenses as $exp) {
                     $amount = (float) ($exp['amount'] ?? ($exp['nominal'] ?? ($exp['jumlah'] ?? 0)));
                     $totalCost += $amount;
@@ -197,21 +207,31 @@ class ReportController extends Controller
                     $desc = $exp['description'] ?? ($exp['keterangan'] ?? $expenseType);
                     $method = strtolower($exp['payment_method'] ?? ($exp['metode_pembayaran'] ?? 'kkp'));
 
-                    ReportExpense::create([
+                    $expensePayload = array_intersect_key([
                         'report_id' => $report->id,
                         'kategori' => $expenseType,
-                        'keterangan' => $desc,
-                        'jumlah' => $amount,
-                        'metode_pembayaran' => $method,
+                        'uraian' => $expenseType,
                         'expense_type' => $expenseType,
-                        'amount' => $amount,
-                        'payment_method' => $method,
+                        'keterangan' => $desc,
                         'description' => $desc,
+                        'jumlah' => $amount,
+                        'nominal' => $amount,
+                        'amount' => $amount,
+                        'metode_pembayaran' => $method,
+                        'payment_method' => $method,
                         'transaction_date' => $exp['transaction_date'] ?? ($exp['tanggal'] ?? null),
-                    ]);
+                    ], $expenseColumns);
+
+                    ReportExpense::create($expensePayload);
                 }
             }
-            $report->update(['total_cost' => $totalCost, 'total_biaya' => $totalCost]);
+            $totalUpdate = array_intersect_key([
+                'total_cost' => $totalCost,
+                'total_biaya' => $totalCost,
+            ], $reportColumns);
+            if (! empty($totalUpdate)) {
+                $report->update($totalUpdate);
+            }
 
             // Single file attachments
             $singleCategories = [

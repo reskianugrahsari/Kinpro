@@ -25,17 +25,17 @@
             </div>
         @endif
 
-        <!-- 1. HERO HEADER ADMIN DON'T FORGET -->
-        <div class="bg-[#0A1931] rounded-2xl p-6 text-white shadow-md border border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- 1. HERO HEADER ADMIN DON'T FORGET (Light: White | Dark: Navy #0A1931) -->
+        <div class="bg-white dark:bg-[#0A1931] rounded-2xl p-6 text-brand-navy dark:text-white shadow-xs dark:shadow-md border border-slate-200/90 dark:border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 transition-colors duration-200">
             <div class="space-y-1.5">
-                <div class="inline-flex items-center gap-1.5 bg-sky-500/20 text-brand-sky border border-sky-400/40 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-sky"></span>
+                <div class="inline-flex items-center gap-1.5 bg-brand-teal/10 dark:bg-sky-500/20 text-brand-teal dark:text-brand-sky border border-brand-teal/25 dark:border-sky-400/40 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-brand-teal dark:bg-brand-sky"></span>
                     <span>Panel Administrator Don't Forget</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-brand-navy dark:text-white">
                     Kelola Lupa Absen (Don't Forget)
                 </h1>
-                <p class="text-slate-300 text-xs max-w-2xl leading-relaxed">
+                <p class="text-slate-600 dark:text-slate-300 text-xs max-w-2xl leading-relaxed">
                     Verifikasi permohonan lupa absen masuk/pulang pegawai, pantau rekapitulasi bulanan presensi, serta cetak arsip surat keterangan lupa absen yang telah disetujui.
                 </p>
             </div>
@@ -44,7 +44,7 @@
                     <span class="material-symbols-outlined text-sm">download</span>
                     <span>Export CSV Absen</span>
                 </a>
-                <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition">
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-brand-navy dark:text-white font-semibold text-xs border border-slate-200 dark:border-white/15 transition">
                     <span class="material-symbols-outlined text-sm">arrow_back</span>
                     <span>Dashboard Admin</span>
                 </a>

@@ -54,11 +54,9 @@
                         </div>
                         <div>
                             <x-input-label for="role" :value="__('Role Akses')" />
-                            <select id="role" name="role" class="block mt-1 w-full border-slate-300 focus:border-[#1769AA] focus:ring-[#1769AA] rounded-md shadow-sm" required>
-                                <option value="pegawai" {{ old('role') == 'pegawai' ? 'selected' : '' }}>Pegawai</option>
-                                <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
-                            </select>
-                            <x-input-error :messages="$errors->get('role')" class="mt-2" />
+                            <input type="hidden" name="role" value="pegawai" />
+                            <input id="role" type="text" value="Pegawai (Standar)" readonly class="block mt-1 w-full bg-slate-100 text-slate-600 border-slate-300 rounded-md shadow-sm cursor-not-allowed text-sm" />
+                            <p class="text-[11px] text-slate-500 mt-1">Seluruh akun pegawai otomatis memakai role pegawai; akun admin dikelola terpisah.</p>
                         </div>
                     </div>
 

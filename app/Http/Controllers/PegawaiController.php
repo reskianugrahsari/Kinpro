@@ -88,7 +88,6 @@ class PegawaiController extends Controller
             'pangkat_gol' => 'nullable|string|max:255',
             'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'no_hp' => 'nullable|string|max:50',
-            'role' => 'required|in:admin,pegawai',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
 
@@ -103,7 +102,7 @@ class PegawaiController extends Controller
             'name' => $request->nama,
             'email' => $request->email,
             'password' => Hash::make('password123'),
-            'role' => $request->role,
+            'role' => 'pegawai',
         ]);
 
         Pegawai::create([

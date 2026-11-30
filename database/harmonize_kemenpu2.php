@@ -104,7 +104,7 @@ if (Schema::hasTable('pegawai')) {
             ? $p->username 
             : ($p->nip ? $p->nip . '@pu.go.id' : 'pegawai_' . $p->id_pegawai . '@pu.go.id');
         
-        $role = ($p->role === 'admin') ? 'admin' : 'pegawai';
+        $role = 'pegawai';
 
         $user = DB::table('users')->where('email', $email)->first();
         if (!$user) {
@@ -128,6 +128,7 @@ if (Schema::hasTable('pegawai')) {
         DB::table('pegawai')->where('id_pegawai', $p->id_pegawai)->update([
             'user_id' => $userId,
             'nama' => $p->nama_lengkap,
+            'role' => 'pegawai',
         ]);
     }
 }

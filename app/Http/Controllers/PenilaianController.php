@@ -13,7 +13,7 @@ class PenilaianController extends Controller
         $user = auth()->user();
         $query = Penilaian::with(['pegawai.unitKerja']);
 
-        if ($user->role === 'pegawai') {
+        if ($user->isPegawai()) {
             $pegawai = Pegawai::where('user_id', $user->id)->first();
             if ($pegawai) {
                 $query->where('pegawai_id', $pegawai->id);
@@ -55,32 +55,25 @@ class PenilaianController extends Controller
         $penilaians = $query->latest()->paginate($perPage)->withQueryString();
 
         $allPenilaians = Penilaian::all();
-        $totalEvaluasi = $allPenilaians->count() ?: 33;
-        $rataRataSkor = $allPenilaians->count() ? round((float)$allPenilaians->avg('rata_rata'), 2) : 82.40;
+        $totalEvaluasi = $allPenilaians->count();
+        $rataRataSkor = $allPenilaians->count() ? round((float)$allPenilaians->avg('rata_rata'), 2) : 0;
 
         $sbCount = $allPenilaians->filter(fn($p) => str_contains($p->predikat, 'Sangat') || $p->predikat === 'A')->count();
         $bCount = $allPenilaians->filter(fn($p) => (str_contains($p->predikat, 'Baik') && !str_contains($p->predikat, 'Sangat')) || $p->predikat === 'B')->count();
         $cCount = $allPenilaians->filter(fn($p) => str_contains($p->predikat, 'Cukup') || $p->predikat === 'C')->count();
         $bpCount = $allPenilaians->filter(fn($p) => str_contains($p->predikat, 'Butuh') || str_contains($p->predikat, 'Kurang') || $p->predikat === 'D')->count();
 
-        if ($allPenilaians->isEmpty()) {
-            $sbCount = 16;
-            $bCount = 12;
-            $cCount = 4;
-            $bpCount = 1;
-        }
-
-        $totalPredikat = max(1, $sbCount + $bCount + $cCount + $bpCount);
-        $pctSB = round(($sbCount / $totalPredikat) * 100, 1);
-        $pctBP = round(($bpCount / $totalPredikat) * 100, 1);
+        $totalPredikat = $sbCount + $bCount + $cCount + $bpCount;
+        $pctSB = $totalPredikat > 0 ? round(($sbCount / $totalPredikat) * 100, 1) : 0;
+        $pctBP = $totalPredikat > 0 ? round(($bpCount / $totalPredikat) * 100, 1) : 0;
 
         $aspekAverages = [
-            'disiplin' => $allPenilaians->count() ? round((float)$allPenilaians->avg('nilai_kedisiplinan'), 2) : 84.00,
-            'kinerja' => $allPenilaians->count() ? round((float)$allPenilaians->avg('kinerja'), 2) : 81.00,
-            'sikap' => $allPenilaians->count() ? round((float)$allPenilaians->avg('sikap'), 2) : 82.50,
-            'kepemimpinan' => $allPenilaians->count() ? round((float)$allPenilaians->avg('kepemimpinan'), 2) : 79.00,
-            'loyalitas' => $allPenilaians->count() ? round((float)$allPenilaians->avg('loyalitas'), 2) : 86.50,
-            'it' => $allPenilaians->count() ? round((float)$allPenilaians->avg('it'), 2) : 74.20,
+            'disiplin' => $allPenilaians->count() ? round((float)$allPenilaians->avg('nilai_kedisiplinan'), 2) : 0,
+            'kinerja' => $allPenilaians->count() ? round((float)$allPenilaians->avg('kinerja'), 2) : 0,
+            'sikap' => $allPenilaians->count() ? round((float)$allPenilaians->avg('sikap'), 2) : 0,
+            'kepemimpinan' => $allPenilaians->count() ? round((float)$allPenilaians->avg('kepemimpinan'), 2) : 0,
+            'loyalitas' => $allPenilaians->count() ? round((float)$allPenilaians->avg('loyalitas'), 2) : 0,
+            'it' => $allPenilaians->count() ? round((float)$allPenilaians->avg('it'), 2) : 0,
         ];
 
         $aspectLabels = [
@@ -120,7 +113,7 @@ class PenilaianController extends Controller
 
         $unitKerjas = \App\Models\UnitKerja::all();
         $pegawais = Pegawai::all();
-        $totalPegawai = $pegawais->count() ?: 33;
+        $totalPegawai = $pegawais->count();
 
         $years = Penilaian::select('tahun')->distinct()->pluck('tahun')->toArray();
         if (empty($years)) {

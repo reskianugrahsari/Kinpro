@@ -91,4 +91,14 @@ class RekapAndSecurityTest extends TestCase
         $response->assertHeader('X-XSS-Protection', '1; mode=block');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    public function test_pegawai_cannot_access_admin_rekap_or_master_data_routes(): void
+    {
+        $pegawai = User::factory()->create(['role' => 'pegawai']);
+
+        $this->actingAs($pegawai)->get(route('rekap.index'))->assertStatus(403);
+        $this->actingAs($pegawai)->get(route('rekap.export', 'csv'))->assertStatus(403);
+        $this->actingAs($pegawai)->get(route('admin.unit-kerja.index'))->assertStatus(403);
+        $this->actingAs($pegawai)->get(route('admin.master-ppk.index'))->assertStatus(403);
+    }
 }

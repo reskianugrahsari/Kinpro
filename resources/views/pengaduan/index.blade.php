@@ -65,11 +65,13 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('rekap.export', 'excel') }}" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined text-sm">ios_share</span>
-                    <span>Ekspor</span>
-                </a>
-                @if(auth()->user()->role === 'pegawai')
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('rekap.export', 'excel') }}" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-sm">ios_share</span>
+                        <span>Ekspor</span>
+                    </a>
+                @endif
+                @if(auth()->user()->isPegawai())
                     <a href="{{ route('pengaduan.create') }}" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-white text-xs font-semibold hover:bg-blue-700 shadow-2xs transition-colors cursor-pointer">
                         <span class="material-symbols-outlined text-sm">add</span>
                         <span>Buat Tiket</span>

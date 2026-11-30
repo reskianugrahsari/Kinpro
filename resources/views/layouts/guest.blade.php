@@ -36,7 +36,6 @@
     </head>
     <body class="font-sans text-[#0B2A5B] dark:text-slate-100 antialiased bg-[#F7F9FC] dark:bg-[#071121] transition-colors duration-200">
         <x-intro-splash />
-        <x-loading-screen />
         <div class="min-h-screen w-full">
             {{ $slot }}
         </div>

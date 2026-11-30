@@ -31,16 +31,18 @@
             </div>
             <!-- Action Trigger Buttons -->
             <div class="flex items-center gap-2.5 flex-wrap">
-                @if(auth()->user()->role === 'pegawai')
+                @if(auth()->user()->isPegawai())
                     <a href="{{ route('pajokka.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-white font-semibold text-xs hover:bg-primary transition-colors shadow-xs cursor-pointer active:scale-95">
                         <span class="material-symbols-outlined text-sm">add</span>
                         <span>Buat Laporan Baru</span>
                     </a>
                 @endif
-                <a href="{{ route('rekap.export', 'excel') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-white font-semibold text-xs hover:bg-primary transition-colors shadow-xs cursor-pointer active:scale-95">
-                    <span class="material-symbols-outlined text-sm">download</span>
-                    <span>Export Rekap Laporan</span>
-                </a>
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('rekap.export', 'excel') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-white font-semibold text-xs hover:bg-primary transition-colors shadow-xs cursor-pointer active:scale-95">
+                        <span class="material-symbols-outlined text-sm">download</span>
+                        <span>Export Rekap Laporan</span>
+                    </a>
+                @endif
             </div>
         </div>
 

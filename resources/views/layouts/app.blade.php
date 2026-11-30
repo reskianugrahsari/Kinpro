@@ -190,7 +190,6 @@
 </head>
 <body class="font-['Plus_Jakarta_Sans',sans-serif] antialiased bg-brand-beige dark:bg-slate-950 text-brand-navy dark:text-slate-100 transition-colors duration-200">
     <x-intro-splash />
-    <x-loading-screen />
     <div class="h-screen flex overflow-hidden">
             <!-- Sidebar (Light: White | Dark: Navy #0A1931) -->
             <aside id="app-sidebar" class="relative bg-white dark:bg-[#0A1931] text-slate-700 dark:text-slate-200 flex flex-col shrink-0 shadow-sm dark:shadow-xl border-r border-slate-200/90 dark:border-slate-800/80 h-full transition-[width,background-color,border-color,color] duration-200 select-none" style="width: var(--sidebar-w, 256px); min-width: 68px; max-width: 380px;">

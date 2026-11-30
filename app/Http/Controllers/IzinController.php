@@ -15,7 +15,7 @@ class IzinController extends Controller
         $pegawai = Pegawai::where('user_id', $user->id)->first();
         $query = Izin::with(['pegawai.unitKerja']);
 
-        if ($user->role === 'pegawai') {
+        if ($user->isPegawai()) {
             if ($pegawai) {
                 $query->where('pegawai_id', $pegawai->id);
             } else {
@@ -51,7 +51,7 @@ class IzinController extends Controller
         
         $now = Carbon::now();
         $baseCountQuery = Izin::query();
-        if ($user->role === 'pegawai') {
+        if ($user->isPegawai()) {
             $baseCountQuery->where('pegawai_id', $pegawai ? $pegawai->id : 0);
         }
 
@@ -67,7 +67,7 @@ class IzinController extends Controller
             ->count();
 
         $pegawaiCount = Pegawai::count() ?: 1;
-        $totalKuota = $user->role === 'pegawai' ? 12 : ($pegawaiCount * 12);
+        $totalKuota = $user->isPegawai() ? 12 : ($pegawaiCount * 12);
         $terpakai = (clone $baseCountQuery)->where('status', 'approved')->where('jenis_izin', 'cuti_tahunan')->count();
         $sisaKuotaBalaiPct = max(0, min(100, round((($totalKuota - $terpakai) / max(1, $totalKuota)) * 100)));
 
@@ -200,7 +200,7 @@ class IzinController extends Controller
         $user = auth()->user();
         $pegawai = Pegawai::where('user_id', $user->id)->first();
 
-        if ($user->role === 'pegawai' && (!$pegawai || $izin->pegawai_id !== $pegawai->id || $izin->status !== 'pending')) {
+        if ($user->isPegawai() && (!$pegawai || $izin->pegawai_id !== $pegawai->id || $izin->status !== 'pending')) {
             abort(403);
         }
 

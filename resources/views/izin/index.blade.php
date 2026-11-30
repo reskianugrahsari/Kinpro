@@ -53,11 +53,13 @@
 
             <!-- Quick Action Buttons (Sejajar dan Proporsional) -->
             <div class="flex items-center gap-2 self-start md:self-center shrink-0">
-                <a href="{{ route('rekap.export', 'excel') }}" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-container-lowest dark:bg-slate-800 border border-outline-variant/60 dark:border-slate-700 text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-700 hover:border-outline transition-colors cursor-pointer shadow-xs whitespace-nowrap">
-                    <span class="material-symbols-outlined text-[16px] text-secondary dark:text-slate-400">file_download</span>
-                    <span>Ekspor Rekap</span>
-                </a>
-                @if(auth()->user()->role === 'pegawai')
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('rekap.export', 'excel') }}" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-container-lowest dark:bg-slate-800 border border-outline-variant/60 dark:border-slate-700 text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-700 hover:border-outline transition-colors cursor-pointer shadow-xs whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px] text-secondary dark:text-slate-400">file_download</span>
+                        <span>Ekspor Rekap</span>
+                    </a>
+                @endif
+                @if(auth()->user()->isPegawai())
                     <a href="{{ route('izin.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors cursor-pointer shadow-xs whitespace-nowrap active:scale-95">
                         <span class="material-symbols-outlined text-[16px]">add</span>
                         <span>Ajukan Izin</span>

@@ -18,6 +18,7 @@ class RekapController extends Controller
 {
     public function index(Request $request)
     {
+        abort_if(! auth()->user()?->isAdmin(), 403, 'Halaman ini khusus untuk Administrator.');
         $tahun = $request->get('tahun', date('Y'));
 
         // Statistik Pegawai
@@ -76,6 +77,7 @@ class RekapController extends Controller
 
     public function export(Request $request, string $type)
     {
+        abort_if(! auth()->user()?->isAdmin(), 403, 'Halaman ini khusus untuk Administrator.');
         ActivityLog::record('export', 'Mengunduh rekap dan statistik gabungan (' . strtoupper($type) . ')');
 
         $filename = "rekap-kinpro-" . date('Y-m-d') . ".csv";
@@ -97,7 +99,9 @@ class RekapController extends Controller
             // Header Summary
             fputcsv($handle, ['Kategori / Modul', 'Total Data', 'Keterangan']);
             fputcsv($handle, ['Pegawai Terdaftar', Pegawai::count(), 'Aktif di Balai Wil. VIII']);
-            fputcsv($handle, ['Penilaian Kinerja', class_exists(Penilaian::class) ? Penilaian::count() : 0, 'Rata-rata: 91.2 (Sangat Baik)']);
+            $penilaianCountExport = class_exists(Penilaian::class) ? Penilaian::count() : 0;
+            $penilaianAvgExport = $penilaianCountExport > 0 ? round(Penilaian::avg('rata_rata') ?? 0, 1) : 0;
+            fputcsv($handle, ['Penilaian Kinerja', $penilaianCountExport, $penilaianCountExport > 0 ? 'Rata-rata: ' . $penilaianAvgExport : 'Belum ada data penilaian']);
             fputcsv($handle, ['Pengajuan Izin / Cuti', class_exists(Izin::class) ? Izin::count() : 0, 'Izin & Cuti Pegawai']);
             fputcsv($handle, ['Pengajuan Lupa Absen', class_exists(PengajuanAbsen::class) ? PengajuanAbsen::count() : 0, 'Don\'t Forget Module']);
             fputcsv($handle, ['Pengaduan Masyarakat/Internal', class_exists(Pengaduan::class) ? Pengaduan::count() : 0, 'WBS & Pengaduan']);

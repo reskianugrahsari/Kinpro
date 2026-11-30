@@ -109,6 +109,6 @@ class ModulF3Test extends TestCase
         $this->actingAs($admin)
              ->get(route('absen.rekap-bulanan'))
              ->assertStatus(200)
-             ->assertSee('Rekapitulasi Bulanan Lupa Absen');
+             ->assertSee('Rekap Bulanan Lupa Absen');
     }
 }

@@ -226,12 +226,12 @@
                         </div>
                     </div>
                     <div class="text-2xl font-bold text-brand-navy dark:text-white tracking-tight">
-                        {{ $penilaianSelesaiCount ?? 28 }}
+                        {{ $penilaianSelesaiCount ?? 0 }}
                     </div>
                 </div>
                 <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
-                    <span class="text-purple-600 dark:text-purple-400 font-bold bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded text-[10px]">84.8% Target SKP</span>
-                    <span class="text-slate-500 dark:text-slate-400 font-medium text-[11px]">5 Belum Mengisi</span>
+                    <span class="text-purple-600 dark:text-purple-400 font-bold bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded text-[10px]">{{ $skpPctTarget ?? 0 }}% Target SKP</span>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium text-[11px]">{{ $belumMengisiCount ?? ($totalPegawai ?? 0) }} Belum Mengisi</span>
                 </div>
             </div>
 
@@ -293,29 +293,27 @@
 
                     <!-- Donut Visual + Detail Breakdown Row -->
                     <div class="py-5 flex flex-col sm:flex-row items-center justify-around gap-5">
-                        <!-- Modern SVG Donut Chart (Exact Arc Segments) -->
+                        <!-- Modern SVG Donut Chart -->
                         <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
                             <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                                 <!-- Background Ring Track -->
                                 <circle cx="50" cy="50" fill="none" r="38" stroke="#F1F5F9" stroke-width="14" class="dark:stroke-slate-700"></circle>
-                                <!-- Segment 1: Sangat Baik (48% -> stroke-dasharray: 114.6 238.76) -->
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#10B981" stroke-dasharray="114.60 238.76" stroke-dashoffset="0" stroke-width="14"></circle>
-                                <!-- Segment 2: Baik (36% -> 85.95, offset = -114.60) -->
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#1D4ED8" stroke-dasharray="85.95 238.76" stroke-dashoffset="-114.60" stroke-width="14"></circle>
-                                <!-- Segment 3: Cukup / Perbaikan (12% -> 28.65, offset = -200.55) -->
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#F59E0B" stroke-dasharray="28.65 238.76" stroke-dashoffset="-200.55" stroke-width="14"></circle>
-                                <!-- Segment 4: Belum Lengkap (4% -> 9.55, offset = -229.20) -->
-                                <circle cx="50" cy="50" fill="none" r="38" stroke="#EF4444" stroke-dasharray="9.55 238.76" stroke-dashoffset="-229.20" stroke-width="14"></circle>
+                                @if(($skpDist['total'] ?? 0) > 0)
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#10B981" stroke-dasharray="{{ $skpDist['sb']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['sb']['offset'] }}" stroke-width="14"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#1D4ED8" stroke-dasharray="{{ $skpDist['b']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['b']['offset'] }}" stroke-width="14"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#F59E0B" stroke-dasharray="{{ $skpDist['c']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['c']['offset'] }}" stroke-width="14"></circle>
+                                    <circle cx="50" cy="50" fill="none" r="38" stroke="#EF4444" stroke-dasharray="{{ $skpDist['bp']['dash'] }} 238.76" stroke-dashoffset="{{ $skpDist['bp']['offset'] }}" stroke-width="14"></circle>
+                                @endif
                             </svg>
                             <!-- Center Cutout Metric Legend -->
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center select-none pointer-events-none">
                                 <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TOTAL ASN</span>
-                                <span class="text-2xl font-bold text-brand-navy dark:text-white tabular-nums">{{ $totalPegawai ?? 33 }}</span>
+                                <span class="text-2xl font-bold text-brand-navy dark:text-white tabular-nums">{{ $totalPegawai ?? 0 }}</span>
                                 <span class="text-[9px] font-semibold text-[#10B981] bg-[#ECFDF5] px-1.5 py-0.5 rounded-full mt-0.5">Pegawai</span>
                             </div>
                         </div>
 
-                        <!-- Structured Legend Table (High Accountability Enterprise View) -->
+                        <!-- Structured Legend Table -->
                         <div class="flex-1 w-full space-y-2.5">
                             <!-- Row 1: Sangat Baik -->
                             <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
@@ -324,8 +322,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Sangat Baik (Diatas Ekspektasi)</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">16 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 tabular-nums">48%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['sb']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 tabular-nums">{{ $skpDist['sb']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                             <!-- Row 2: Baik -->
@@ -335,8 +333,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Baik (Sesuai Ekspektasi)</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">12 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 tabular-nums">36%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['b']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 tabular-nums">{{ $skpDist['b']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                             <!-- Row 3: Butuh Perbaikan -->
@@ -346,8 +344,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Butuh Perbaikan</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">4 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 tabular-nums">12%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['c']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 tabular-nums">{{ $skpDist['c']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                             <!-- Row 4: Belum Lengkap -->
@@ -357,8 +355,8 @@
                                     <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Belum Lengkap</span>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">1 Pegawai</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 tabular-nums">4%</span>
+                                    <span class="text-xs font-bold font-mono text-slate-800 dark:text-white tabular-nums">{{ $skpDist['bp']['count'] ?? 0 }} Pegawai</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 tabular-nums">{{ $skpDist['bp']['pct'] ?? 0 }}%</span>
                                 </div>
                             </div>
                         </div>
@@ -524,35 +522,26 @@
                         @forelse($pegawaiList as $index => $peg)
                             @php
                                 $penilaian = $peg->penilaians->first();
-                                $score = $penilaian ? (float)$penilaian->rata_rata : (90 - ($index * 3.8));
-                                
-                                // Mock statuses matching design
-                                if ($index === 0) {
-                                    $skpStatus = ['label' => 'Selesai Disetujui', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50', 'btn' => 'detail'];
-                                    $predikat = '(Sangat Baik)';
-                                    $predikatClass = 'text-emerald-600 dark:text-emerald-400 font-bold';
-                                    $kehadiran = ['label' => 'Hadir Tepat Waktu', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50'];
-                                } elseif ($index === 1) {
-                                    $skpStatus = ['label' => 'Menunggu Review', 'class' => 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/50', 'btn' => 'review'];
-                                    $predikat = '(Baik)';
-                                    $predikatClass = 'text-blue-600 dark:text-blue-400 font-bold';
-                                    $kehadiran = ['label' => 'Izin Sakit (Surat Ada)', 'class' => 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50'];
-                                } elseif ($index === 2) {
-                                    $skpStatus = ['label' => 'Selesai Disetujui', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50', 'btn' => 'detail'];
-                                    $predikat = '(Sangat Baik)';
-                                    $predikatClass = 'text-emerald-600 dark:text-emerald-400 font-bold';
-                                    $kehadiran = ['label' => 'Perjalanan Dinas (Palu)', 'class' => 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/50'];
-                                } elseif ($index === 3) {
-                                    $skpStatus = ['label' => 'Perlu Revisi Bukti', 'class' => 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50', 'btn' => 'catatan'];
-                                    $predikat = '(Cukup)';
-                                    $predikatClass = 'text-rose-600 dark:text-rose-400 font-bold';
-                                    $kehadiran = ['label' => 'Hadir Tepat Waktu', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50'];
+                                $score = $penilaian ? (float)$penilaian->rata_rata : null;
+
+                                if ($penilaian) {
+                                    $predStr = strtolower((string) $penilaian->predikat);
+                                    $skpStatus = ['label' => 'Selesai Dinilai', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50', 'btn' => 'detail'];
+                                    $predikat = '(' . $penilaian->predikat . ')';
+                                    $predikatClass = str_contains($predStr, 'sangat')
+                                        ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                                        : (str_contains($predStr, 'baik')
+                                            ? 'text-blue-600 dark:text-blue-400 font-bold'
+                                            : (str_contains($predStr, 'cukup')
+                                                ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                                : 'text-rose-600 dark:text-rose-400 font-bold'));
                                 } else {
-                                    $skpStatus = ['label' => 'Selesai Disetujui', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50', 'btn' => 'detail'];
-                                    $predikat = '(Sangat Baik)';
-                                    $predikatClass = 'text-emerald-600 dark:text-emerald-400 font-bold';
-                                    $kehadiran = ['label' => 'Hadir Tepat Waktu', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50'];
+                                    $skpStatus = ['label' => 'Belum Dinilai', 'class' => 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700', 'btn' => 'detail'];
+                                    $predikat = '(Belum Ada Nilai)';
+                                    $predikatClass = 'text-slate-400 dark:text-slate-500 font-medium';
                                 }
+
+                                $kehadiran = ['label' => 'Hadir Tepat Waktu', 'class' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50'];
                             @endphp
                             <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition">
                                 <!-- Pegawai & NIP -->
@@ -585,7 +574,7 @@
                                 <!-- Nilai Capaian -->
                                 <td class="px-6 py-4">
                                     <div class="font-bold text-slate-800 dark:text-white text-xs font-mono">
-                                        {{ number_format($score, 2) }}
+                                        {{ $score !== null ? number_format($score, 2) : '-' }}
                                     </div>
                                     <div class="text-[10px] {{ $predikatClass }}">
                                         {{ $predikat }}

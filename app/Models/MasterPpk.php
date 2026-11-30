@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class MasterPpk extends Model
 {
@@ -21,11 +22,13 @@ class MasterPpk extends Model
 
     public function setNamaAttribute($value)
     {
-        $this->attributes['nama_ppk'] = $value;
+        $col = Schema::hasColumn($this->getTable(), 'nama_ppk') ? 'nama_ppk' : 'nama';
+        $this->attributes[$col] = $value;
     }
 
     public function setNipAttribute($value)
     {
-        $this->attributes['nip_ppk'] = $value;
+        $col = Schema::hasColumn($this->getTable(), 'nip_ppk') ? 'nip_ppk' : 'nip';
+        $this->attributes[$col] = $value;
     }
 }
