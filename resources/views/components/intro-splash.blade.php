@@ -1,14 +1,27 @@
 <style>
+    #kinpro-intro-splash {
+        will-change: opacity;
+        transform: translateZ(0);
+    }
     #kinpro-intro-video {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transform: translateZ(0);
+        backface-visibility: hidden;
     }
-    @media (max-aspect-ratio: 1/1) {
+    @media (max-aspect-ratio: 13/9) {
         #kinpro-intro-video {
             object-fit: contain;
-            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        }
+    }
+    @media (min-aspect-ratio: 2/1) {
+        #kinpro-intro-video {
+            object-fit: contain;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
         }
     }
 </style>
@@ -24,7 +37,8 @@
            autoplay
            muted
            playsinline
-           preload="auto">
+           preload="auto"
+           disablepictureinpicture>
         <source src="{{ asset('videos/animasi-kinpro.mp4') }}?v={{ file_exists(public_path('videos/animasi-kinpro.mp4')) ? filemtime(public_path('videos/animasi-kinpro.mp4')) : '1' }}" type="video/mp4">
     </video>
 </div>
@@ -54,7 +68,7 @@
         splash.classList.add('flex');
 
         let dismissed = false;
-        let safetyTimer = setTimeout(dismissSplash, 4500);
+        let safetyTimer = setTimeout(dismissSplash, 6000);
 
         function dismissSplash() {
             if (dismissed) return;

@@ -224,7 +224,7 @@
                     ];
                 @endphp
 
-                <nav class="flex-1 px-3 py-5 space-y-6 text-xs font-semibold overflow-y-auto overflow-x-hidden sidebar-nav-container">
+                <nav id="sidebar-nav" class="flex-1 px-3 py-5 space-y-6 text-xs font-semibold overflow-y-auto overflow-x-hidden sidebar-nav-container">
                     <!-- Menu Utama -->
                     <div>
                         <div class="{{ $sbCategory }}">
@@ -484,6 +484,18 @@
                         </div>
                     @endif
                 </nav>
+                <script>
+                    (function() {
+                        const nav = document.getElementById('sidebar-nav');
+                        if (!nav) return;
+                        try {
+                            const savedScroll = parseInt(sessionStorage.getItem('kinpro_sidebar_scroll'), 10);
+                            if (!Number.isNaN(savedScroll) && savedScroll > 0) {
+                                nav.scrollTop = savedScroll;
+                            }
+                        } catch (e) {}
+                    })();
+                </script>
 
                 <!-- Drag Handle Resizer -->
                 <div id="sidebar-resizer" 
@@ -826,6 +838,35 @@
                     applyState(COLLAPSED_WIDTH, true, false);
                 } else if (savedWidth) {
                     applyState(savedWidth, false, false);
+                }
+
+                // Preserve sidebar scroll position across page navigations
+                const sidebarNav = document.getElementById('sidebar-nav');
+                if (sidebarNav) {
+                    const SCROLL_KEY = 'kinpro_sidebar_scroll';
+                    const saveScroll = () => {
+                        try {
+                            sessionStorage.setItem(SCROLL_KEY, String(sidebarNav.scrollTop));
+                        } catch (e) {}
+                    };
+                    const restoreScroll = () => {
+                        try {
+                            const saved = parseInt(sessionStorage.getItem(SCROLL_KEY), 10);
+                            if (!Number.isNaN(saved) && saved > 0) {
+                                sidebarNav.scrollTop = saved;
+                            }
+                        } catch (e) {}
+                    };
+
+                    restoreScroll();
+                    window.addEventListener('DOMContentLoaded', restoreScroll);
+                    window.addEventListener('load', restoreScroll);
+                    sidebarNav.addEventListener('scroll', saveScroll, { passive: true });
+                    sidebarNav.querySelectorAll('a.sidebar-item').forEach(link => {
+                        link.addEventListener('click', saveScroll);
+                    });
+                    window.addEventListener('pagehide', saveScroll);
+                    window.addEventListener('beforeunload', saveScroll);
                 }
             })();
         </script>
