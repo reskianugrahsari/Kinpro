@@ -146,27 +146,36 @@
                             <input name="search" value="{{ request('search') }}" class="w-full h-10 pl-9 pr-4 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#1769AA] text-slate-900 dark:text-slate-100" placeholder="Cari Nama, NIP, No. Surat Tugas, Tujuan, atau Perihal..." type="text"/>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select name="status" onchange="document.getElementById('adminPajokkaFilterForm').submit()" class="h-10 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                                <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>Semua Status ({{ $totalCount }})</option>
-                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Review ({{ $pendingCount }})</option>
-                                <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui ({{ $approvedCount }})</option>
-                                <option value="revision" {{ request('status') === 'revision' ? 'selected' : '' }}>Revisi / Ditolak ({{ $revisionCount }})</option>
-                            </select>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="relative">
+                                <select name="status" onchange="document.getElementById('adminPajokkaFilterForm').submit()" class="h-10 pl-3.5 pr-10 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer">
+                                    <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>Semua Status ({{ $totalCount }})</option>
+                                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Review ({{ $pendingCount }})</option>
+                                    <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui ({{ $approvedCount }})</option>
+                                    <option value="revision" {{ request('status') === 'revision' ? 'selected' : '' }}>Revisi / Ditolak ({{ $revisionCount }})</option>
+                                </select>
+                                <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                            </div>
 
-                            <select name="tujuan" onchange="document.getElementById('adminPajokkaFilterForm').submit()" class="h-10 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                                <option value="">Semua Kota Tujuan</option>
-                                @foreach($tujuanList as $tuj)
-                                    <option value="{{ $tuj }}" {{ request('tujuan') === $tuj ? 'selected' : '' }}>{{ $tuj }}</option>
-                                @endforeach
-                            </select>
+                            <div class="relative">
+                                <select name="tujuan" onchange="document.getElementById('adminPajokkaFilterForm').submit()" class="h-10 pl-3.5 pr-10 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer">
+                                    <option value="">Semua Kota Tujuan</option>
+                                    @foreach($tujuanList as $tuj)
+                                        <option value="{{ $tuj }}" {{ request('tujuan') === $tuj ? 'selected' : '' }}>{{ $tuj }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                            </div>
 
-                            <select name="tahun" onchange="document.getElementById('adminPajokkaFilterForm').submit()" class="h-10 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                                <option value="">Semua Tahun</option>
-                                @foreach($tahunList as $yr)
-                                    <option value="{{ $yr }}" {{ (string) request('tahun') === (string) $yr ? 'selected' : '' }}>Tahun {{ $yr }}</option>
-                                @endforeach
-                            </select>
+                            <div class="relative">
+                                <select name="tahun" onchange="document.getElementById('adminPajokkaFilterForm').submit()" class="h-10 pl-3.5 pr-10 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer">
+                                    <option value="">Semua Tahun</option>
+                                    @foreach($tahunList as $yr)
+                                        <option value="{{ $yr }}" {{ (string) request('tahun') === (string) $yr ? 'selected' : '' }}>Tahun {{ $yr }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                            </div>
 
                             <button type="submit" class="h-10 px-4 rounded-xl bg-[#1769AA] hover:bg-[#0F2747] text-white text-xs font-bold transition">
                                 Cari

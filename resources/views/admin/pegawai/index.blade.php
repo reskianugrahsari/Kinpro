@@ -31,40 +31,43 @@
                 <input type="hidden" name="view" value="{{ request('view', 'grid') }}">
 
                 <!-- Input Pencarian -->
-                <div class="relative min-w-[200px] flex-1">
+                <div class="relative min-w-[170px] flex-1 max-w-[260px] mr-auto">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </span>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, NIP, jabatan..." class="block w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 rounded-xl text-xs font-medium focus:ring-[#1769AA] focus:border-[#1769AA]" />
                 </div>
 
-                <!-- Dropdown Unit Kerja (Lebar ringkas max-w-[150px]) -->
+                <!-- Dropdown Unit Kerja -->
                 <div class="relative shrink-0 w-36 sm:w-40">
-                    <select name="unit_kerja_id" onchange="this.form.submit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl pl-3 pr-7 py-2 focus:ring-[#1769AA] focus:border-[#1769AA] cursor-pointer truncate">
+                    <select name="unit_kerja_id" onchange="this.form.submit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl pl-3.5 pr-9 py-2 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer truncate">
                         <option value="">Semua Unit</option>
                         @foreach($unitKerjas as $uk)
-                            <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>{{ $uk->singkatan ?? ($uk->nama_unit ?? $uk->nama) }}</option>
+                            <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>{{ $uk->nama }}</option>
                         @endforeach
                     </select>
+                    <span class="material-symbols-outlined text-[16px] absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
                 </div>
 
                 <!-- Dropdown Status -->
-                <div class="relative shrink-0 w-28">
-                    <select name="status" onchange="this.form.submit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl pl-3 pr-7 py-2 focus:ring-[#1769AA] focus:border-[#1769AA] cursor-pointer">
+                <div class="relative shrink-0 w-36">
+                    <select name="status" onchange="this.form.submit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl pl-3.5 pr-9 py-2 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer">
                         <option value="">Semua Status</option>
                         <option value="PNS" {{ request('status') === 'PNS' ? 'selected' : '' }}>PNS</option>
                         <option value="PPPK" {{ request('status') === 'PPPK' ? 'selected' : '' }}>PPPK</option>
                     </select>
+                    <span class="material-symbols-outlined text-[16px] absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
                 </div>
 
                 <!-- Dropdown Jabatan -->
-                <div class="relative shrink-0 w-36 sm:w-44">
-                    <select name="jabatan" onchange="this.form.submit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl pl-3 pr-7 py-2 focus:ring-[#1769AA] focus:border-[#1769AA] cursor-pointer truncate">
+                <div class="relative shrink-0 w-40 sm:w-48">
+                    <select name="jabatan" onchange="this.form.submit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl pl-3.5 pr-9 py-2 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer truncate">
                         <option value="">Semua Jabatan</option>
                         @foreach($jabatanList as $jbt)
                             <option value="{{ $jbt }}" {{ request('jabatan') === $jbt ? 'selected' : '' }}>{{ $jbt }}</option>
                         @endforeach
                     </select>
+                    <span class="material-symbols-outlined text-[16px] absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
                 </div>
 
                 <!-- Tombol Reset -->

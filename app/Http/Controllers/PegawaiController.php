@@ -59,7 +59,7 @@ class PegawaiController extends Controller
 
         $pegawais = $query->paginate(12)->appends($request->all());
 
-        $unitKerjas = UnitKerja::all();
+        $unitKerjas = UnitKerja::filterOptions();
 
         $jabatanList = Pegawai::whereNotNull('jabatan')
             ->where('jabatan', '!=', '')
@@ -73,7 +73,7 @@ class PegawaiController extends Controller
     public function create()
     {
         abort_if(!auth()->user()->isAdmin(), 403, 'Hanya Administrator yang dapat menambah data pegawai.');
-        $unitKerjas = UnitKerja::all();
+        $unitKerjas = UnitKerja::filterOptions();
         return view('admin.pegawai.create', compact('unitKerjas'));
     }
 
@@ -122,7 +122,7 @@ class PegawaiController extends Controller
     public function edit(Pegawai $pegawai)
     {
         abort_if(!auth()->user()->isAdmin(), 403, 'Hanya Administrator yang dapat mengedit data pegawai.');
-        $unitKerjas = UnitKerja::all();
+        $unitKerjas = UnitKerja::filterOptions();
         return view('admin.pegawai.edit', compact('pegawai', 'unitKerjas'));
     }
 

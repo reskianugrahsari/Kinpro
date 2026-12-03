@@ -18,7 +18,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $pegawai = $user->pegawai()->with('unitKerja')->first();
-        $unitKerjas = \App\Models\UnitKerja::orderBy('nama_unit')->get();
+        $unitKerjas = \App\Models\UnitKerja::filterOptions();
 
         return view('profile.edit', [
             'user' => $user,

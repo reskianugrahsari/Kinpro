@@ -176,7 +176,7 @@ class DashboardController extends Controller
             ")->orderBy('id', 'asc');
 
             $pegawaiList = $pegawaiQuery->paginate(5)->withQueryString();
-            $unitKerjaList = UnitKerja::all();
+            $unitKerjaList = UnitKerja::filterOptions();
 
             return view('admin.dashboard', compact(
                 'periode',

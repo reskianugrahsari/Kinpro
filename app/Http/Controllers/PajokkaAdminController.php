@@ -74,7 +74,16 @@ class PajokkaAdminController extends Controller
         }
 
         if ($request->filled('tahun')) {
-            $query->whereYear('created_at', (int) $request->tahun);
+            $tahun = (int) $request->tahun;
+            $query->where(function ($q) use ($tahun) {
+                $q->whereYear('tgl_mulai_dinas', $tahun)
+                    ->orWhere(function ($q2) use ($tahun) {
+                        $q2->whereNull('tgl_mulai_dinas')->whereYear('tanggal_berangkat', $tahun);
+                    })
+                    ->orWhere(function ($q3) use ($tahun) {
+                        $q3->whereNull('tgl_mulai_dinas')->whereNull('tanggal_berangkat')->whereYear('created_at', $tahun);
+                    });
+            });
         }
 
         $reports = $query->latest()->paginate(10)->withQueryString();
@@ -90,12 +99,20 @@ class PajokkaAdminController extends Controller
             ->sort()
             ->values();
 
-        $tahunList = Report::query()
-            ->selectRaw('YEAR(created_at) as yr')
-            ->distinct()
-            ->orderByDesc('yr')
-            ->pluck('yr')
-            ->filter()
+        $dbYears = Report::query()
+            ->get(['tgl_mulai_dinas', 'tanggal_berangkat', 'created_at'])
+            ->toBase()
+            ->map(function ($report) {
+                $date = $report->tgl_mulai_dinas ?? $report->tanggal_berangkat ?? $report->created_at;
+                return $date ? (int) \Carbon\Carbon::parse($date)->year : null;
+            })
+            ->filter();
+
+        $currentYear = (int) date('Y');
+        $tahunList = collect(range($currentYear, $currentYear - 2))
+            ->merge($dbYears)
+            ->unique()
+            ->sortDesc()
             ->values();
 
         // Tab 2: Master PPK

@@ -111,7 +111,7 @@ class PenilaianController extends Controller
             ['key' => 'it', 'label' => '6. Penguasaan Teknologi & Aplikasi e-Kinerja PUPR', 'score' => $aspekAverages['it']],
         ];
 
-        $unitKerjas = \App\Models\UnitKerja::all();
+        $unitKerjas = \App\Models\UnitKerja::filterOptions();
         $pegawais = Pegawai::all();
         $totalPegawai = $pegawais->count();
 

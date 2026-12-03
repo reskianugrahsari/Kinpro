@@ -37,7 +37,7 @@
 
                 <!-- Export Report Split Button -->
                 <div class="inline-flex rounded-lg shadow-xs" x-data="{ openExport: false }" @click.outside="openExport = false">
-                    <a href="{{ route('rekap.export', 'excel') }}" class="h-9 px-3 bg-primary-container text-white text-xs font-bold rounded-l-lg hover:bg-primary transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap">
+                    <a href="{{ route('rekap.export', ['type' => 'excel', 'tahun' => $tahun]) }}" class="h-9 px-3 bg-primary-container text-white text-xs font-bold rounded-l-lg hover:bg-primary transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap">
                         <span class="material-symbols-outlined text-sm">download</span>
                         <span>Ekspor Rekap</span>
                     </a>
@@ -45,10 +45,10 @@
                         <button type="button" @click="openExport = !openExport" class="h-9 px-1.5 bg-primary-container border-l border-white/20 text-white rounded-r-lg hover:bg-primary transition-colors flex items-center justify-center cursor-pointer" title="Format Ekspor Lainnya">
                             <span class="material-symbols-outlined text-base">arrow_drop_down</span>
                         </button>
-                        <div x-show="openExport" class="absolute right-0 top-full mt-1 w-36 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-lg shadow-lg py-1 z-20" style="display: none;">
-                            <a href="{{ route('rekap.export', 'excel') }}" class="block px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Unduh Excel (.xlsx)</a>
-                            <a href="{{ route('rekap.export', 'csv') }}" class="block px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Unduh CSV (.csv)</a>
-                            <a href="{{ route('rekap.export', 'pdf') }}" target="_blank" class="block px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Cetak PDF (.pdf)</a>
+                        <div x-show="openExport" class="absolute right-0 top-full mt-1 w-40 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-lg shadow-lg py-1 z-20" style="display: none;">
+                            <a href="{{ route('rekap.export', ['type' => 'excel', 'tahun' => $tahun]) }}" class="block px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Unduh Excel (.xls)</a>
+                            <a href="{{ route('rekap.export', ['type' => 'csv', 'tahun' => $tahun]) }}" class="block px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Unduh CSV (.csv)</a>
+                            <a href="{{ route('rekap.export', ['type' => 'pdf', 'tahun' => $tahun]) }}" class="block px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Unduh PDF (.pdf)</a>
                         </div>
                     </div>
                 </div>

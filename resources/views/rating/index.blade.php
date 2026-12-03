@@ -143,11 +143,9 @@
                     Semua Unit ({{ $totalPegawai }})
                 </button>
                 @foreach($unitKerjas as $uk)
-                    @if(!str_contains(strtolower($uk->nama_unit), 'balai'))
-                        <button type="submit" name="unit_id" value="{{ $uk->id }}" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 {{ $curUnit == $uk->id ? 'bg-brand-navy text-white font-bold shadow-2xs' : 'text-brand-navy dark:text-slate-300 hover:bg-brand-beige dark:hover:bg-slate-800 border border-brand-sky dark:border-slate-700 font-medium' }}">
-                            {{ $uk->nama_unit }}
-                        </button>
-                    @endif
+                    <button type="submit" name="unit_id" value="{{ $uk->id }}" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 {{ $curUnit == $uk->id ? 'bg-brand-navy text-white font-bold shadow-2xs' : 'text-brand-navy dark:text-slate-300 hover:bg-brand-beige dark:hover:bg-slate-800 border border-brand-sky dark:border-slate-700 font-medium' }}">
+                        {{ $uk->nama }}
+                    </button>
                 @endforeach
             </form>
 

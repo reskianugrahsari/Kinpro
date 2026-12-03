@@ -496,10 +496,10 @@
                         </span>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama pegawai..." class="w-full pl-9 pr-4 py-2 bg-brand-beige dark:bg-slate-900 border border-brand-sky dark:border-slate-700 rounded-xl text-xs text-brand-navy dark:text-slate-200 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-teal">
                     </form>
-                    <select onchange="window.location.href = '{{ request()->fullUrlWithQuery(['unit_kerja_id' => 'PLACEHOLDER']) }}'.replace('PLACEHOLDER', this.value)" class="px-3 py-2 bg-brand-beige dark:bg-slate-700 hover:bg-brand-sky/40 text-brand-navy dark:text-slate-200 text-xs font-semibold rounded-xl transition shrink-0 border border-brand-sky/70 dark:border-transparent cursor-pointer">
+                    <select onchange="window.location.href = '{{ request()->fullUrlWithQuery(['unit_kerja_id' => 'PLACEHOLDER']) }}'.replace('PLACEHOLDER', this.value)" class="pl-3 pr-9 py-2 bg-brand-beige dark:bg-slate-700 hover:bg-brand-sky/40 text-brand-navy dark:text-slate-200 text-xs font-semibold rounded-xl transition shrink-0 border border-brand-sky/70 dark:border-transparent cursor-pointer">
                         <option value="">Semua Unit Kerja</option>
                         @foreach($unitKerjaList as $uk)
-                            <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>{{ $uk->nama_unit ?? $uk->nama }}</option>
+                            <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>{{ $uk->nama }}</option>
                         @endforeach
                     </select>
                 </div>

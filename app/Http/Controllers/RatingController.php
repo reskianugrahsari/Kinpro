@@ -64,9 +64,7 @@ class RatingController extends Controller
                 ->first()
             : null;
 
-        $unitKerjas = \App\Models\UnitKerja::where('id', '!=', 1)
-            ->where('nama_unit', 'not like', '%Balai%')
-            ->get();
+        $unitKerjas = \App\Models\UnitKerja::filterOptions();
 
         return view('rating.index', compact(
             'pegawais',

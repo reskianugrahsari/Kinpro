@@ -230,10 +230,10 @@
                 <!-- Filter Unit Kerja (Tepat di samping Predikat) -->
                 <div class="flex items-center gap-1.5">
                     <span class="text-[10px] text-secondary dark:text-slate-400 uppercase font-bold">Unit:</span>
-                    <select name="unit_kerja_id" onchange="this.form.submit()" class="bg-surface-container-low dark:bg-slate-800 border border-outline-variant/60 dark:border-slate-700 text-on-surface dark:text-slate-200 text-xs rounded pl-2.5 pr-6 py-1.5 focus:border-primary focus:outline-none max-w-[200px] cursor-pointer shadow-2xs">
+                    <select name="unit_kerja_id" onchange="this.form.submit()" class="bg-surface-container-low dark:bg-slate-800 border border-outline-variant/60 dark:border-slate-700 text-on-surface dark:text-slate-200 text-xs rounded pl-2.5 pr-8 py-1.5 focus:border-primary focus:outline-none max-w-[200px] cursor-pointer shadow-2xs">
                         <option value="Semua" {{ request('unit_kerja_id') === 'Semua' || !request('unit_kerja_id') ? 'selected' : '' }}>Semua Unit</option>
                         @foreach($unitKerjas as $uk)
-                            <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>{{ $uk->nama_unit }}</option>
+                            <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>{{ $uk->nama }}</option>
                         @endforeach
                     </select>
                 </div>

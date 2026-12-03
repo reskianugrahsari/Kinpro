@@ -141,19 +141,25 @@
                         <input name="search" value="{{ request('search') }}" class="w-full h-10 pl-9 pr-4 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100" placeholder="Cari Nama Pegawai, NIP, Jenis Absen, atau Alasan..." type="text">
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select name="status" onchange="document.getElementById('adminAbsenFilterForm').submit()" class="h-10 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                            <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>Semua Status ({{ $totalAll }})</option>
-                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending ({{ $pendingCount }})</option>
-                            <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved ({{ $approvedCount }})</option>
-                            <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected ({{ $rejectedCount }})</option>
-                        </select>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative">
+                            <select name="status" onchange="document.getElementById('adminAbsenFilterForm').submit()" class="h-10 pl-3.5 pr-10 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer">
+                                <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>Semua Status ({{ $totalAll }})</option>
+                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending ({{ $pendingCount }})</option>
+                                <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved ({{ $approvedCount }})</option>
+                                <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected ({{ $rejectedCount }})</option>
+                            </select>
+                            <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                        </div>
 
-                        <select name="jenis" onchange="document.getElementById('adminAbsenFilterForm').submit()" class="h-10 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                            <option value="all" {{ request('jenis', 'all') === 'all' ? 'selected' : '' }}>Semua Jenis</option>
-                            <option value="masuk" {{ request('jenis') === 'masuk' ? 'selected' : '' }}>Lupa Absen Masuk</option>
-                            <option value="pulang" {{ request('jenis') === 'pulang' ? 'selected' : '' }}>Lupa Absen Pulang</option>
-                        </select>
+                        <div class="relative">
+                            <select name="jenis" onchange="document.getElementById('adminAbsenFilterForm').submit()" class="h-10 pl-3.5 pr-10 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#1769AA] focus:border-[#1769AA] appearance-none bg-none cursor-pointer">
+                                <option value="all" {{ request('jenis', 'all') === 'all' ? 'selected' : '' }}>Semua Jenis</option>
+                                <option value="masuk" {{ request('jenis') === 'masuk' ? 'selected' : '' }}>Lupa Absen Masuk</option>
+                                <option value="pulang" {{ request('jenis') === 'pulang' ? 'selected' : '' }}>Lupa Absen Pulang</option>
+                            </select>
+                            <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                        </div>
 
                         <button type="submit" class="h-10 px-4 rounded-xl bg-[#1769AA] hover:bg-[#0F2747] text-white text-xs font-bold transition">
                             Cari
@@ -301,22 +307,31 @@
             <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
                 <form method="GET" action="{{ route('admin.absen.index') }}" class="flex flex-wrap items-center gap-2.5 text-xs">
                     <input type="hidden" name="tab" value="rekap">
-                    <select name="bulan" class="h-10 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                        <option value="all" {{ (string) $bulan === 'all' ? 'selected' : '' }}>Semua Bulan</option>
-                        @foreach($namaBulan as $num => $lbl)
-                            <option value="{{ $num }}" {{ (string) $bulan === (string) $num ? 'selected' : '' }}>{{ $lbl }}</option>
-                        @endforeach
-                    </select>
-                    <select name="tahun" class="h-10 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                        @foreach([date('Y'), date('Y') - 1, date('Y') - 2] as $yr)
-                            <option value="{{ $yr }}" {{ (string) $tahun === (string) $yr ? 'selected' : '' }}>Tahun {{ $yr }}</option>
-                        @endforeach
-                    </select>
-                    <select name="jenis_absen" class="h-10 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200">
-                        <option value="">Semua Jenis</option>
-                        <option value="masuk" {{ $jenisAbsen === 'masuk' ? 'selected' : '' }}>Lupa Absen Masuk</option>
-                        <option value="pulang" {{ $jenisAbsen === 'pulang' ? 'selected' : '' }}>Lupa Absen Pulang</option>
-                    </select>
+                    <div class="relative">
+                        <select name="bulan" class="h-10 pl-3.5 pr-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 appearance-none bg-none cursor-pointer">
+                            <option value="all" {{ (string) $bulan === 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                            @foreach($namaBulan as $num => $lbl)
+                                <option value="{{ $num }}" {{ (string) $bulan === (string) $num ? 'selected' : '' }}>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                        <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                    </div>
+                    <div class="relative">
+                        <select name="tahun" class="h-10 pl-3.5 pr-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 appearance-none bg-none cursor-pointer">
+                            @foreach([date('Y'), date('Y') - 1, date('Y') - 2] as $yr)
+                                <option value="{{ $yr }}" {{ (string) $tahun === (string) $yr ? 'selected' : '' }}>Tahun {{ $yr }}</option>
+                            @endforeach
+                        </select>
+                        <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                    </div>
+                    <div class="relative">
+                        <select name="jenis_absen" class="h-10 pl-3.5 pr-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 appearance-none bg-none cursor-pointer">
+                            <option value="">Semua Jenis</option>
+                            <option value="masuk" {{ $jenisAbsen === 'masuk' ? 'selected' : '' }}>Lupa Absen Masuk</option>
+                            <option value="pulang" {{ $jenisAbsen === 'pulang' ? 'selected' : '' }}>Lupa Absen Pulang</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[16px] absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+                    </div>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / NIP..." class="h-10 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100">
                     <button type="submit" class="h-10 px-4 rounded-xl bg-[#1769AA] hover:bg-[#0F2747] text-white font-bold transition">Tampilkan Rekap</button>
                     <a href="{{ route('absen.rekap-bulanan', ['bulan' => $bulan, 'tahun' => $tahun]) }}" class="h-10 px-3.5 inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
