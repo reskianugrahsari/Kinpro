@@ -17,8 +17,8 @@ def render_pdf(pdf_path, output_dir, max_pages=10, dpi=150):
     for i in range(total):
         page = doc[i]
         pix = page.get_pixmap(dpi=dpi)
-        out_path = os.path.join(output_dir, f"page_{i + 1:03d}.png")
-        pix.save(out_path)
+        out_path = os.path.join(output_dir, f"page_{i + 1:03d}.jpg")
+        pix.save(out_path, jpg_quality=85)
         pages.append(out_path)
 
     doc.close()

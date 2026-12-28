@@ -59,6 +59,7 @@ node_modules/
 .venv/
 /storage/*.key
 public/hot
+/public/storage
 
 # OS files
 Thumbs.db

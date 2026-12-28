@@ -11,15 +11,21 @@ class PdfExportService
 {
     public function generate(Report $report): Response
     {
+        @set_time_limit(120);
+
         $report->load(['user', 'ppk', 'schedules', 'attachments', 'expenses']);
         $kop = KopSurat::first();
-        $renderedOtherFiles = app(PdfAttachmentRenderer::class)->collectOtherAttachmentImages($report->attachments);
+        $renderer = app(PdfAttachmentRenderer::class);
+        $renderedOtherFiles = $renderer->collectOtherAttachmentImagesForPdf($report->attachments);
+        $dokumentasiFiles = $renderer->collectDokumentasiImagesForPdf($report->attachments);
 
-        $pdf = Pdf::loadView('reports.pdf-template', compact('report', 'kop', 'renderedOtherFiles'))
+        $pdf = Pdf::loadView('reports.pdf-template', compact('report', 'kop', 'renderedOtherFiles', 'dokumentasiFiles'))
             ->setPaper('a4', 'portrait')
             ->setOption(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true]);
 
-        $filename = 'Laporan_Dinas_' . str_replace('/', '_', $report->nomor_surat_tugas) . '.pdf';
+        $rawNomor = str_replace(['/', '\\'], '_', (string) ($report->nomor_surat_tugas ?: $report->id));
+        $safeNomor = preg_replace('/[^A-Za-z0-9_\-.]/', '_', $rawNomor);
+        $filename = 'Laporan_Dinas_' . $safeNomor . '.pdf';
 
         return $pdf->download($filename);
     }

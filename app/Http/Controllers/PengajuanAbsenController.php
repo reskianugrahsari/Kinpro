@@ -259,12 +259,12 @@ class PengajuanAbsenController extends Controller
         ];
 
         // Layanan Kepegawaian Global Counts for Equal Height Widget
-        $totalIzin = class_exists(\App\Models\Izin::class) ? \App\Models\Izin::count() : 11;
-        $izinPending = class_exists(\App\Models\Izin::class) ? \App\Models\Izin::where('status', 'pending')->count() : 5;
-        $izinApproved = class_exists(\App\Models\Izin::class) ? \App\Models\Izin::where('status', 'disetujui')->count() : 6;
+        $totalIzin = class_exists(\App\Models\Izin::class) ? \App\Models\Izin::count() : 0;
+        $izinPending = class_exists(\App\Models\Izin::class) ? \App\Models\Izin::where('status', 'pending')->count() : 0;
+        $izinApproved = class_exists(\App\Models\Izin::class) ? \App\Models\Izin::whereIn('status', ['approved', 'disetujui'])->count() : 0;
 
-        $totalPengaduan = class_exists(\App\Models\Pengaduan::class) ? \App\Models\Pengaduan::count() : 15;
-        $pengaduanPending = class_exists(\App\Models\Pengaduan::class) ? \App\Models\Pengaduan::where('status', 'pending')->count() : 10;
+        $totalPengaduan = class_exists(\App\Models\Pengaduan::class) ? \App\Models\Pengaduan::count() : 0;
+        $pengaduanPending = class_exists(\App\Models\Pengaduan::class) ? \App\Models\Pengaduan::where('status', 'pending')->count() : 0;
         $pengaduanSelesai = max(0, $totalPengaduan - $pengaduanPending);
 
         return view('absen.rekap-bulanan', compact(
