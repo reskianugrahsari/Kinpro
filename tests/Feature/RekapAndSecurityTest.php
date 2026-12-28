@@ -71,8 +71,9 @@ class RekapAndSecurityTest extends TestCase
 
         $excelResponse = $this->actingAs($admin)->get(route('rekap.export', 'excel'));
         $excelResponse->assertStatus(200);
-        $excelResponse->assertHeader('Content-Type', 'application/vnd.ms-excel; charset=UTF-8');
-        $this->assertStringContainsString('.xls', (string) $excelResponse->headers->get('Content-Disposition'));
+        $excelResponse->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringContainsString('.xlsx', (string) $excelResponse->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('PK', $excelResponse->getContent());
     }
 
     public function test_activity_log_records_login_and_logout(): void
@@ -108,6 +109,7 @@ class RekapAndSecurityTest extends TestCase
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-XSS-Protection', '1; mode=block');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     }
 
     public function test_pegawai_cannot_access_admin_rekap_or_master_data_routes(): void
@@ -115,7 +117,7 @@ class RekapAndSecurityTest extends TestCase
         $pegawai = User::factory()->create(['role' => 'pegawai']);
 
         $this->actingAs($pegawai)->get(route('rekap.index'))->assertStatus(403);
-        $this->actingAs($pegawai)->get(route('rekap.export', 'csv'))->assertStatus(403);
+        $this->actingAs($pegawai)->get(route('rekap.export', 'excel'))->assertStatus(200);
         $this->actingAs($pegawai)->get(route('admin.unit-kerja.index'))->assertStatus(403);
         $this->actingAs($pegawai)->get(route('admin.master-ppk.index'))->assertStatus(403);
     }

@@ -6,6 +6,9 @@
         activePegawai: null,
         activeRating: 5,
         komentarText: '',
+        currentUserId: {{ auth()->id() }},
+        isAdmin: {{ auth()->user()->role === 'admin' ? 'true' : 'false' }},
+        destroyBaseUrl: '{{ url('rating') }}',
 
         openGiveReview(pegawai) {
             this.activePegawai = pegawai;
@@ -252,6 +255,9 @@
                         </div>
 
                         <!-- Action Buttons -->
+                        @php
+                            $myRating = $pegawai->ratings->firstWhere('penilai_id', auth()->id());
+                        @endphp
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                             <button type="button" @click="openGiveReview({{ json_encode($pegawai) }})" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 bg-primary-container text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors cursor-pointer shadow-2xs">
                                 <span class="material-symbols-outlined text-[15px]">rate_review</span>
@@ -260,6 +266,15 @@
                             <button type="button" @click="openDetailReviews({{ json_encode($pegawai) }})" class="p-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="Lihat Rekap Ulasan Lengkap">
                                 <span class="material-symbols-outlined text-[16px]">visibility</span>
                             </button>
+                            @if($myRating)
+                                <form action="{{ route('rating.destroy', $myRating) }}" method="POST" onsubmit="return confirm('Hapus rating yang sudah Anda berikan untuk pegawai ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer" title="Hapus Rating Saya">
+                                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -315,9 +330,14 @@
                                     {{ $reviewCount }} Ulasan
                                 </td>
                                 <td class="py-2.5 px-3 text-right">
-                                    <button type="button" @click="openGiveReview({{ json_encode($pegawai) }})" class="px-2.5 py-1 bg-primary text-white rounded text-xs font-semibold hover:bg-primary-container transition">
-                                        Rating
-                                    </button>
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <button type="button" @click="openGiveReview({{ json_encode($pegawai) }})" class="px-2.5 py-1 bg-primary text-white rounded text-xs font-semibold hover:bg-primary-container transition cursor-pointer">
+                                            Rating
+                                        </button>
+                                        <button type="button" @click="openDetailReviews({{ json_encode($pegawai) }})" class="p-1 border border-slate-200 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title="Lihat / Hapus Ulasan">
+                                            <span class="material-symbols-outlined text-[15px]">visibility</span>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -412,9 +432,24 @@
                                 <div>
                                     <template x-for="r in activePegawai.ratings" :key="r.id">
                                         <div class="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs mb-2">
-                                            <div class="flex justify-between items-center text-amber-500 font-bold mb-1">
-                                                <span x-text="'★'.repeat(r.rating)"></span>
-                                                <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal" x-text="new Date(r.created_at).toLocaleDateString('id-ID')"></span>
+                                            <div class="flex justify-between items-center text-amber-500 font-bold mb-1 gap-2">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <span x-text="'★'.repeat(r.rating)"></span>
+                                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate" x-show="r.penilai && r.penilai.name" x-text="'oleh ' + r.penilai.name"></span>
+                                                </div>
+                                                <div class="flex items-center gap-2 shrink-0">
+                                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal" x-text="new Date(r.created_at).toLocaleDateString('id-ID')"></span>
+                                                    <template x-if="isAdmin || Number(r.penilai_id) === Number(currentUserId)">
+                                                        <form :action="destroyBaseUrl + '/' + r.id" method="POST" onsubmit="return confirm('Hapus rating dan ulasan ini?')" class="inline">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-[10px] font-semibold transition cursor-pointer" title="Hapus Rating">
+                                                                <span class="material-symbols-outlined text-[12px]">delete</span>
+                                                                <span>Hapus</span>
+                                                            </button>
+                                                        </form>
+                                                    </template>
+                                                </div>
                                             </div>
                                             <p class="text-slate-700 dark:text-slate-300 italic" x-text="'“' + (r.komentar || 'Tanpa komentar tertulis') + '”'"></p>
                                         </div>

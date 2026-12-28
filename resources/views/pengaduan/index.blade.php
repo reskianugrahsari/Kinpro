@@ -3,6 +3,8 @@
         selectedId: {{ $pengaduans->first()?->id ?? 'null' }},
         items: @js($pengaduans->items()),
         catatanAdmin: '',
+        currentUserId: {{ auth()->id() }},
+        isAdmin: {{ auth()->user()->role === 'admin' ? 'true' : 'false' }},
 
         get activeItem() {
             if (!this.selectedId && this.items.length > 0) {
@@ -217,7 +219,7 @@
                                 </div>
                             @endif
 
-                            <div class="mt-2 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                            <div class="mt-2 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 pt-1.5 border-t border-slate-100 dark:border-slate-800 gap-2">
                                 <span class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
                                     @if($item->bukti)
                                         <span class="material-symbols-outlined text-xs text-primary">attach_file</span>
@@ -227,10 +229,22 @@
                                         <span>Tanpa Lampiran</span>
                                     @endif
                                 </span>
-                                <span class="font-semibold text-primary-container dark:text-blue-400 flex items-center gap-0.5" x-show="activeItem && activeItem.id == {{ $item->id }}">
-                                    <span>Sedang Dilihat</span>
-                                    <span class="material-symbols-outlined text-xs">arrow_forward</span>
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-primary-container dark:text-blue-400 flex items-center gap-0.5" x-show="activeItem && activeItem.id == {{ $item->id }}">
+                                        <span>Sedang Dilihat</span>
+                                        <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                                    </span>
+                                    @if(auth()->user()->role === 'admin' || ($item->status === 'pending' && $item->pegawai?->user_id === auth()->id()))
+                                        <form action="{{ route('pengaduan.destroy', $item) }}" method="POST" @click.stop onsubmit="return confirm('Hapus pengaduan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 font-semibold transition cursor-pointer" title="Hapus Pengaduan">
+                                                <span class="material-symbols-outlined text-[12px]">delete</span>
+                                                <span>Hapus</span>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     @empty
@@ -419,6 +433,19 @@
                                         </div>
                                     </form>
                                 @endif
+
+                                <template x-if="isAdmin || (activeItem.status === 'pending' && activeItem.pegawai && Number(activeItem.pegawai.user_id) === Number(currentUserId))">
+                                    <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+                                        <form :action="'{{ url('/pengaduan') }}/' + activeItem.id" method="POST" onsubmit="return confirm('Hapus pengaduan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 border border-rose-300 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer">
+                                                <span class="material-symbols-outlined text-sm">delete</span>
+                                                <span>Hapus Pengaduan</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </template>
                             </div>
                         </div>
 

@@ -12,6 +12,7 @@ use App\Models\Penilaian;
 use App\Models\Report;
 use App\Models\ReportExpense;
 use App\Models\UnitKerja;
+use App\Services\RekapExcelExportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -27,8 +28,6 @@ class RekapController extends Controller
 
     public function export(Request $request, string $type)
     {
-        abort_if(! auth()->user()?->isAdmin(), 403, 'Halaman ini khusus untuk Administrator.');
-
         $format = strtolower(trim($type));
         ActivityLog::record('export', 'Mengunduh rekap dan statistik gabungan (' . strtoupper($format) . ')');
 
@@ -45,16 +44,17 @@ class RekapController extends Controller
         }
 
         if (in_array($format, ['excel', 'xls', 'xlsx'], true)) {
-            $filename = "rekap-kinpro-{$dateStamp}.xls";
+            $filename = "rekap-kinpro-{$dateStamp}.xlsx";
+            $xlsxBinary = app(RekapExcelExportService::class)->generate($data);
             $headers = [
-                'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'Content-Disposition' => "attachment; filename=\"{$filename}\"",
                 'Pragma' => 'no-cache',
                 'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
                 'Expires' => '0',
             ];
 
-            return response()->view('rekap.excel', $data, 200, $headers);
+            return response($xlsxBinary, 200, $headers);
         }
 
         $filename = "rekap-kinpro-{$dateStamp}.csv";
@@ -127,7 +127,7 @@ class RekapController extends Controller
         $pengaduanPending = class_exists(Pengaduan::class) ? Pengaduan::where('status', 'pending')->count() : 0;
 
         $totalReports = class_exists(Report::class) ? Report::count() : 0;
-        $reportsApproved = class_exists(Report::class) ? Report::where('status', 'approved')->count() : 0;
+        $reportsApproved = class_exists(Report::class) ? Report::whereIn('status', ['approved', 'disetujui'])->count() : 0;
 
         $totalBiaya = 0;
         if (class_exists(ReportExpense::class)) {

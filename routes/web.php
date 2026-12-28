@@ -95,10 +95,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('reports/{report}/pdf', [ReportController::class, 'exportPdf'])->name('reports.export.pdf');
     Route::get('reports/{report}/docx', [ReportController::class, 'exportDocx'])->name('reports.export.docx');
 
-    // Modul Rekap & Statistik (F5) - Admin Only
+    // Modul Rekap & Statistik (F5)
+    Route::get('rekap/export/{type}', [RekapController::class, 'export'])->name('rekap.export');
     Route::middleware('role:admin')->group(function () {
         Route::get('rekap', [RekapController::class, 'index'])->name('rekap.index');
-        Route::get('rekap/export/{type}', [RekapController::class, 'export'])->name('rekap.export');
     });
 
     // Modul Panduan & Tutorial Sistem

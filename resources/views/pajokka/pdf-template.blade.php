@@ -198,7 +198,19 @@
     @php
         $pelaksanaList = $report->resolvedPelaksanaList();
         $tanggalSuratStr = $report->tanggal_surat_tugas ? $report->tanggal_surat_tugas->translatedFormat('d F Y') : '-';
-        $periodeStr = $report->tgl_mulai_dinas->translatedFormat('d') . ' s.d ' . $report->tgl_selesai_dinas->translatedFormat('d F Y');
+        if ($report->tgl_mulai_dinas && $report->tgl_selesai_dinas) {
+            if ($report->tgl_mulai_dinas->isSameDay($report->tgl_selesai_dinas)) {
+                $periodeStr = $report->tgl_mulai_dinas->translatedFormat('d F Y');
+            } elseif ($report->tgl_mulai_dinas->format('Y-m') === $report->tgl_selesai_dinas->format('Y-m')) {
+                $periodeStr = $report->tgl_mulai_dinas->translatedFormat('d') . ' s.d ' . $report->tgl_selesai_dinas->translatedFormat('d F Y');
+            } elseif ($report->tgl_mulai_dinas->year === $report->tgl_selesai_dinas->year) {
+                $periodeStr = $report->tgl_mulai_dinas->translatedFormat('d F') . ' s.d ' . $report->tgl_selesai_dinas->translatedFormat('d F Y');
+            } else {
+                $periodeStr = $report->tgl_mulai_dinas->translatedFormat('d F Y') . ' s.d ' . $report->tgl_selesai_dinas->translatedFormat('d F Y');
+            }
+        } else {
+            $periodeStr = '-';
+        }
     @endphp
 
     <table class="meta-table">
@@ -266,8 +278,8 @@
                     $firstSchedule = $schedules->first();
                     $dateObj = $firstSchedule->tanggal;
                     $dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                    $dayName = $dayNames[$dateObj->dayOfWeek];
-                    $dateFormatted = $dateObj->translatedFormat('j F Y');
+                    $dayName = $dateObj ? $dayNames[$dateObj->dayOfWeek] : '-';
+                    $dateFormatted = $dateObj ? $dateObj->translatedFormat('j F Y') : '-';
                 @endphp
                 <tr>
                     <td style="text-align: center;">{{ $dayNumber }}</td>
@@ -362,8 +374,9 @@
     <!-- Lampiran Berkas & Dokumentasi Gambar (Halaman Baru) -->
     @php
         $attachments = $report->attachments;
-        $validDocs = $attachments->filter(fn($a) => $a->category === 'dokumentasi' && file_exists(storage_path('app/public/' . $a->file_path)))->take(8)->values();
-        $validFiles = $renderedOtherFiles ?? app(\App\Services\PdfAttachmentRenderer::class)->collectOtherAttachmentImages($attachments);
+        $renderer = app(\App\Services\PdfAttachmentRenderer::class);
+        $validDocs = $dokumentasiFiles ?? $renderer->collectDokumentasiImagesForPdf($attachments);
+        $validFiles = $renderedOtherFiles ?? $renderer->collectOtherAttachmentImagesForPdf($attachments);
     @endphp
 
     @if ($validFiles->count() > 0 || $validDocs->count() > 0)
@@ -390,11 +403,11 @@
             <div class="title-doc">
                 LAMPIRAN DOKUMENTASI KEGIATAN (MAKS 8 FOTO)
             </div>
-            @foreach ($validDocs as $idx => $att)
+            @foreach ($validDocs as $item)
                 <div class="img-item">
                     <div class="img-box">
-                        <img src="{{ storage_path('app/public/' . $att->file_path) }}">
-                        <div class="img-caption">Dokumentasi Foto {{ $idx + 1 }}</div>
+                        <img src="{{ $item['path'] }}">
+                        <div class="img-caption">{{ $item['label'] }}</div>
                     </div>
                 </div>
             @endforeach

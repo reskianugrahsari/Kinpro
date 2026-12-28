@@ -608,21 +608,46 @@
             <!-- Global Camera Modal -->
             <div x-show="cameraOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" @keydown.escape.window="closeCamera()">
                 <div class="bg-white dark:bg-[#11223A] rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden border border-slate-200 dark:border-slate-700">
-                    <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                        <h4 class="font-bold text-sm text-[#0F2747] dark:text-white flex items-center gap-2">
-                            <svg class="w-5 h-5 text-[#1769AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            <span x-text="cameraTargetField ? ('Kamera: ' + cameraTargetField.label) : 'Kamera: Scan OCR Foto'"></span>
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                        <h4 class="font-bold text-sm text-[#0F2747] dark:text-white flex items-center gap-2 min-w-0 truncate">
+                            <svg class="w-5 h-5 text-[#1769AA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span class="truncate" x-text="cameraTargetField ? ('Kamera: ' + cameraTargetField.label) : 'Kamera: Scan OCR Foto'"></span>
                         </h4>
-                        <button type="button" @click="closeCamera()" class="text-slate-500 hover:text-red-500 transition text-lg font-bold">&times;</button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <template x-if="cameraDevices.length > 1">
+                                <select x-model="selectedCameraId" @change="startCameraStream(selectedCameraId)" class="text-[11px] rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-[#0B1727] text-slate-800 dark:text-slate-100 py-1 px-2 max-w-[150px]">
+                                    <template x-for="(dev, idx) in cameraDevices" :key="dev.deviceId">
+                                        <option :value="dev.deviceId" x-text="dev.label || ('Kamera ' + (idx + 1))"></option>
+                                    </template>
+                                </select>
+                            </template>
+                            <button type="button" @click="closeCamera()" class="text-slate-500 hover:text-red-500 transition text-lg font-bold px-1">&times;</button>
+                        </div>
                     </div>
                     <div class="relative bg-black">
-                        <video x-ref="cameraVideo" autoplay playsinline class="w-full aspect-[4/3] object-cover"></video>
+                        <video x-ref="cameraVideo" autoplay playsinline muted @loadedmetadata="cameraReady = true" @canplay="cameraReady = true" @playing="cameraReady = true" class="w-full aspect-[4/3] object-cover"></video>
                         <canvas x-ref="cameraCanvas" class="hidden"></canvas>
+                        <input type="file" accept="image/*" capture="environment" x-ref="nativeCameraInput" @change="handleNativeCameraCapture($event)" class="hidden">
+                        <template x-if="!cameraReady && !cameraError">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/70 text-white text-xs">
+                                <span>Mengaktifkan kamera...</span>
+                            </div>
+                        </template>
                         <template x-if="cameraError">
-                            <div class="absolute inset-0 flex items-center justify-center bg-black/80 text-white text-xs text-center p-4">
-                                <div>
-                                    <p class="font-bold text-red-400 mb-1">Kamera Tidak Tersedia</p>
-                                    <p x-text="cameraError" class="text-slate-300"></p>
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/85 text-white text-xs text-center p-5">
+                                <div class="space-y-3 max-w-sm">
+                                    <div>
+                                        <p class="font-bold text-red-400 mb-1">Kamera Tidak Tersedia</p>
+                                        <p x-text="cameraError" class="text-slate-300 leading-relaxed"></p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                        <button type="button" @click="startCameraStream(selectedCameraId)" class="px-3 py-1.5 bg-[#1769AA] hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold transition">
+                                            Coba Lagi
+                                        </button>
+                                        <button type="button" @click="$refs.nativeCameraInput.click()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[11px] font-bold transition">
+                                            Pilih Foto / Kamera Perangkat
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </template>
@@ -631,7 +656,7 @@
                         <button type="button" @click="closeCamera()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition">
                             Batal
                         </button>
-                        <button type="button" @click="snapPhoto()" :disabled="!!cameraError" class="px-6 py-2.5 bg-[#1769AA] hover:bg-[#0F2747] text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <button type="button" @click="snapPhoto()" :disabled="!!cameraError || !cameraReady" class="px-6 py-2.5 bg-[#1769AA] hover:bg-[#0F2747] text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
                             Ambil Foto
                         </button>
@@ -859,6 +884,9 @@
                 // Camera state
                 cameraOpen: false,
                 cameraStream: null,
+                cameraReady: false,
+                cameraDevices: [],
+                selectedCameraId: '',
                 cameraTargetField: null,
                 cameraOcrCallbacks: null,
                 cameraError: '',
@@ -896,16 +924,104 @@
                     if (fieldName === 'dokumentasi') this.dokumentasiCount = files.length;
                 },
 
-                async startCameraStream() {
-                    try {
-                        this.cameraStream = await navigator.mediaDevices.getUserMedia({
-                            video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
-                            audio: false
-                        });
-                        this.$refs.cameraVideo.srcObject = this.cameraStream;
-                    } catch (e) {
-                        this.cameraError = 'Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan di browser Anda.';
+                stopCameraStream() {
+                    if (this.cameraStream) {
+                        this.cameraStream.getTracks().forEach(t => t.stop());
+                        this.cameraStream = null;
                     }
+                    if (this.$refs.cameraVideo) {
+                        this.$refs.cameraVideo.srcObject = null;
+                    }
+                    this.cameraReady = false;
+                },
+
+                async startCameraStream(deviceId = '') {
+                    this.stopCameraStream();
+                    this.cameraError = '';
+
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        this.cameraError = 'Browser atau koneksi saat ini tidak mendukung akses kamera langsung (pastikan menggunakan HTTPS atau localhost).';
+                        return;
+                    }
+
+                    const constraintsList = deviceId
+                        ? [
+                            { video: { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+                            { video: { deviceId: { exact: deviceId } }, audio: false },
+                            { video: true, audio: false }
+                        ]
+                        : [
+                            { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+                            { video: { facingMode: 'environment' }, audio: false },
+                            { video: true, audio: false }
+                        ];
+
+                    let lastError = null;
+                    for (const constraints of constraintsList) {
+                        try {
+                            this.cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+                            break;
+                        } catch (e) {
+                            lastError = e;
+                        }
+                    }
+
+                    if (!this.cameraStream) {
+                        const errName = lastError?.name || '';
+                        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+                            this.cameraError = 'Izin kamera ditolak oleh browser/OS. Pastikan izin kamera aktif untuk situs ini dan di pengaturan privasi Windows/Chrome.';
+                        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+                            this.cameraError = 'Perangkat kamera tidak ditemukan pada komputer/HP ini.';
+                        } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+                            this.cameraError = 'Kamera sedang digunakan oleh aplikasi lain (Zoom/Meet/Teams/Kamera). Tutup aplikasi tersebut lalu klik Coba Lagi.';
+                        } else {
+                            this.cameraError = `Tidak dapat mengaktifkan kamera (${errName || 'Error'}). Silakan coba lagi atau gunakan tombol Pilih Foto / Kamera Perangkat.`;
+                        }
+                        return;
+                    }
+
+                    const videoEl = this.$refs.cameraVideo;
+                    if (videoEl) {
+                        videoEl.srcObject = this.cameraStream;
+                        try {
+                            await videoEl.play();
+                        } catch {}
+                        if (videoEl.videoWidth > 0) {
+                            this.cameraReady = true;
+                        }
+                    }
+
+                    try {
+                        const devices = await navigator.mediaDevices.enumerateDevices();
+                        this.cameraDevices = devices.filter(d => d.kind === 'videoinput');
+                        const activeTrack = this.cameraStream.getVideoTracks()[0];
+                        const activeId = activeTrack?.getSettings?.()?.deviceId;
+                        if (activeId) {
+                            this.selectedCameraId = activeId;
+                        } else if (this.cameraDevices.length > 0 && !this.selectedCameraId) {
+                            this.selectedCameraId = this.cameraDevices[0].deviceId;
+                        }
+                    } catch {}
+                },
+
+                handleNativeCameraCapture(event) {
+                    const file = event.target?.files?.[0];
+                    if (!file) return;
+                    if (this.cameraTargetField) {
+                        const field = this.cameraTargetField;
+                        this.cameraFiles = { ...this.cameraFiles, [field.name]: file };
+                        const input = this.$el.querySelector(`input[type="file"][name="${field.name}"]`);
+                        if (input) input.value = '';
+                        if (field.trackAs === 'spt') this.sptUploaded = true;
+                        if (field.trackAs === 'tiket_pergi') this.tiketPergiUploaded = true;
+                        if (field.trackAs === 'tiket_pulang') this.tiketPulangUploaded = true;
+                        this.closeCamera();
+                    } else if (this.cameraOcrCallbacks) {
+                        const callbacks = this.cameraOcrCallbacks;
+                        this.closeCamera();
+                        this.processOcrFile(file, callbacks.onSuccess, callbacks.onStart, callbacks.onEnd);
+                    }
+                    event.target.value = '';
                 },
 
                 async openCamera(docField) {
@@ -914,7 +1030,7 @@
                     this.cameraOcrCallbacks = null;
                     this.cameraOpen = true;
                     await this.$nextTick();
-                    await this.startCameraStream();
+                    await this.startCameraStream(this.selectedCameraId);
                 },
 
                 async openOcrCamera(onSuccess, onStart, onEnd) {
@@ -923,14 +1039,11 @@
                     this.cameraOcrCallbacks = { onSuccess, onStart, onEnd };
                     this.cameraOpen = true;
                     await this.$nextTick();
-                    await this.startCameraStream();
+                    await this.startCameraStream(this.selectedCameraId);
                 },
 
                 closeCamera() {
-                    if (this.cameraStream) {
-                        this.cameraStream.getTracks().forEach(t => t.stop());
-                        this.cameraStream = null;
-                    }
+                    this.stopCameraStream();
                     this.cameraOpen = false;
                     this.cameraTargetField = null;
                     this.cameraOcrCallbacks = null;
@@ -940,6 +1053,7 @@
                 snapPhoto() {
                     const video = this.$refs.cameraVideo;
                     const canvas = this.$refs.cameraCanvas;
+                    if (!video || !video.videoWidth || !video.videoHeight) return;
                     canvas.width = video.videoWidth;
                     canvas.height = video.videoHeight;
                     canvas.getContext('2d').drawImage(video, 0, 0);

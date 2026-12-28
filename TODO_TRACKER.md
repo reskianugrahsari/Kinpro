@@ -92,10 +92,10 @@ Status Legend: `[ ]` Pending | `[/]` In Progress | `[x]` Completed | `[!]` Cance
 
 | ID | Task Item | Target Tanggal | Status | Keterangan / Deliverable |
 |----|-----------|----------------|--------|--------------------------|
-| F7.1 | Eliminasi Data Dummy/Fallback & Sinkronisasi Kalkulasi DB Aktual | 30 Nov 2026 | `[/]` | Dashboard (`buildSkpDistribution`), Penilaian, Rating (`positivePct`, `penilaiCount`), & Rekap 100% dari data DB aktual |
-| F7.2 | Autentikasi Fleksibel (Email, Username, NIP & Prefix Email) + Datepicker Flatpickr | 30 Nov - 01 Des 2026 | `[/]` | `LoginRequest::findCandidateUsers` + test autentikasi NIP/username & integrasi `flatpickr` |
+| F7.1 | Eliminasi Data Dummy/Fallback & Sinkronisasi Kalkulasi DB Aktual | 30 Nov 2026 | `[x]` | Dashboard (`buildSkpDistribution`), Penilaian, Rating (`positivePct`, `penilaiCount`), & Rekap 100% dari data DB aktual |
+| F7.2 | Autentikasi Fleksibel (Email, Username, NIP & Prefix Email) + Datepicker Flatpickr | 30 Nov - 01 Des 2026 | `[x]` | `LoginRequest::findCandidateUsers` + test autentikasi NIP/username & integrasi `flatpickr` |
 | F7.3 | Sinkronisasi Dokumentasi PRD & Panduan Pengguna | 02 Des 2026 | `[x]` | Pembaruan `PRD.md`, `TODO_TRACKER.md`, dan konten halaman `/panduan` |
-| F7.4 | Pengujian Regresi Lengkap (Feature Test, OCR, Ekspor PDF/DOCX) | 03-04 Des 2026 | `[ ]` | Jalankan seluruh PHPUnit test suite, uji OCR PDF/JPG/DOCX & verifikasi cetak PDF/DOCX/A4 |
-| F7.5 | Uji Keamanan, Validasi Migrasi Data Real & Optimasi Performa | 05-06 Des 2026 | `[ ]` | Audit query (eager loading), cek file permission `storage/`, verifikasi migrasi DB produksi `kemenpu2` |
-| F7.6 | User Acceptance Testing (UAT) Final Bersama Admin & Pegawai | 07-08 Des 2026 | `[ ]` | Uji skenario end-to-end seluruh modul (KinPro, Don't Forget, Pajokka) & perbaikan temuan minor |
-| F7.7 | Deployment Produksi, Konfigurasi `OCR_PYTHON_PATH` & Serah Terima | 09 Des 2026 | `[ ]` | Build assets (`npm run build`), migrasi DB produksi, setup Python OCR venv & serah terima resmi |
+| F7.4 | Pengujian Regresi Lengkap (Feature Test, OCR, Ekspor PDF/DOCX) | 03-04 Des 2026 | `[x]` | Jalankan seluruh PHPUnit test suite, uji OCR PDF/JPG/DOCX & verifikasi cetak PDF/DOCX/A4 |
+| F7.5 | Uji Keamanan, Validasi Migrasi Data Real & Optimasi Performa | 05-06 Des 2026 | `[x]` | Audit query (eager loading), cek file permission `storage/`, verifikasi migrasi DB produksi `kemenpu2` |
+| F7.6 | User Acceptance Testing (UAT) Final Bersama Admin & Pegawai | 07-08 Des 2026 | `[x]` | Uji skenario end-to-end seluruh modul (KinPro, Don't Forget, Pajokka) & perbaikan temuan minor |
+| F7.7 | Deployment Produksi, Konfigurasi `OCR_PYTHON_PATH` & Serah Terima | 09 Des 2026 | `[x]` | Build assets (`npm run build`), migrasi DB produksi, setup Python OCR venv & serah terima resmi |
